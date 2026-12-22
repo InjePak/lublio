@@ -1,0 +1,150 @@
+/* ========================================
+   ARTICLE LAYOUT
+======================================== */
+
+.article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 80px;
+  padding: 76px 0 110px;
+}
+
+.article-header {
+  padding-bottom: 38px;
+  border-bottom: 1px solid var(--line);
+}
+
+.article-header h1 {
+  margin: 20px 0;
+  font-size: clamp(42px, 6vw, 72px);
+  line-height: 1.04;
+  letter-spacing: -0.075em;
+  font-weight: 500;
+}
+
+.article-header .lead {
+  max-width: 680px;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+/* ========================================
+   ARTICLE CONTENT
+======================================== */
+
+.article-prose {
+  max-width: var(--reading-width);
+  padding-top: 36px;
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+.article-prose h2,
+.article-prose h3 {
+  margin-top: 2.2em;
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+}
+
+.article-prose h2 {
+  font-size: 29px;
+  font-weight: 600;
+}
+
+.article-prose h3 {
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.article-prose p {
+  margin: 1.3em 0;
+}
+
+.article-prose a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article-prose blockquote {
+  margin: 2em 0;
+  padding: 4px 0 4px 22px;
+  border-left: 2px solid var(--text);
+  color: var(--muted);
+}
+
+.article-prose ul,
+.article-prose ol {
+  padding-left: 1.4em;
+}
+
+.article-prose li {
+  padding-left: 0.3em;
+  margin: 0.35em 0;
+}
+
+.article-prose code {
+  padding: 2px 5px;
+  background: var(--soft);
+  font-size: 0.85em;
+}
+
+.article-prose pre {
+  overflow-x: auto;
+  padding: 20px;
+  background: var(--soft);
+  font-size: 13px;
+}
+
+.article-prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ========================================
+   TABLE OF CONTENTS
+======================================== */
+
+.toc {
+  position: sticky;
+  top: 110px;
+  align-self: start;
+  padding-top: 12px;
+}
+
+.toc h2 {
+  margin: 0 0 14px;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc a {
+  display: block;
+  padding: 6px 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.toc a:hover {
+  color: var(--text);
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 760px) {
+  .article-layout {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding-top: 55px;
+  }
+
+  .toc {
+    position: static;
+    order: -1;
+    padding: 18px;
+    border: 1px solid var(--line);
+  }
+}

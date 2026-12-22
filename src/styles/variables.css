@@ -1,0 +1,166 @@
+/* ========================================
+   DESIGN TOKENS — DEFAULT
+======================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Base Colors */
+  --bg: #f5f3ed;
+  --surface: #fbfaf7;
+  --text: #292929;
+  --muted: #77746e;
+  --line: #d8d5ce;
+  --soft: #eae7df;
+
+  /* Default Accent */
+  --accent: #292929;
+  --accent-hover: #111111;
+  --accent-soft: var(--soft);
+  --accent-subtle: var(--soft);
+  --accent-border: var(--line);
+  --accent-secondary: var(--muted);
+  --accent-contrast: #ffffff;
+
+  /* Typography */
+  --font: "Google Sans", "Arial", sans-serif;
+
+  /* Layout */
+  --page-width: 1240px;
+  --reading-width: 740px;
+}
+
+/* ========================================
+   DARK MODE — DEFAULT
+======================================== */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #191a19;
+  --surface: #222321;
+  --text: #eeede8;
+  --muted: #aaa79f;
+  --line: #41413d;
+  --soft: #2c2d2a;
+
+  --accent: #eeede8;
+  --accent-hover: #ffffff;
+  --accent-soft: var(--soft);
+  --accent-subtle: var(--soft);
+  --accent-border: var(--line);
+  --accent-secondary: var(--muted);
+  --accent-contrast: #191a19;
+}
+
+/* ========================================
+   FRANCO — CYAN / SKY
+======================================== */
+
+:root[data-project="franco"] {
+  /* Cyan */
+  --cyan50: rgba(236, 254, 255, 1);
+  --cyan100: rgba(207, 250, 254, 1);
+  --cyan200: rgba(165, 243, 252, 1);
+  --cyan300: rgba(103, 232, 249, 1);
+  --cyan400: rgba(34, 211, 238, 1);
+  --cyan500: rgba(6, 182, 212, 1);
+  --cyan600: rgba(8, 145, 178, 1);
+  --cyan700: rgba(14, 116, 144, 1);
+  --cyan800: rgba(21, 94, 117, 1);
+  --cyan900: rgba(22, 78, 99, 1);
+  --cyan950: rgba(8, 51, 68, 1);
+
+  /* Sky */
+  --sky50: rgba(240, 249, 255, 1);
+  --sky100: rgba(224, 242, 254, 1);
+  --sky200: rgba(186, 230, 253, 1);
+  --sky300: rgba(125, 211, 252, 1);
+  --sky400: rgba(56, 189, 248, 1);
+  --sky500: rgba(14, 165, 233, 1);
+  --sky600: rgba(2, 132, 199, 1);
+  --sky700: rgba(3, 105, 161, 1);
+  --sky800: rgba(7, 89, 133, 1);
+  --sky900: rgba(12, 74, 110, 1);
+  --sky950: rgba(8, 47, 73, 1);
+
+  /* Franco Semantic Colors */
+  --accent: var(--cyan700);
+  --accent-hover: var(--cyan800);
+  --accent-soft: var(--cyan50);
+  --accent-subtle: var(--cyan100);
+  --accent-border: var(--cyan200);
+  --accent-secondary: var(--sky700);
+  --accent-contrast: #ffffff;
+}
+
+/* ========================================
+   RUSSO — INDIGO / PERIWINKLE
+======================================== */
+
+:root[data-project="russo"] {
+  /* Indigo */
+  --indigo50: rgba(238, 242, 255, 1);
+  --indigo100: rgba(224, 231, 255, 1);
+  --indigo200: rgba(199, 210, 254, 1);
+  --indigo300: rgba(165, 180, 252, 1);
+  --indigo400: rgba(129, 140, 248, 1);
+  --indigo500: rgba(99, 102, 241, 1);
+  --indigo600: rgba(79, 70, 229, 1);
+  --indigo700: rgba(67, 56, 202, 1);
+  --indigo800: rgba(55, 48, 163, 1);
+  --indigo900: rgba(49, 46, 129, 1);
+  --indigo950: rgba(30, 27, 75, 1);
+
+  /* Periwinkle */
+  --periwinkle50: rgba(243, 241, 255, 1);
+  --periwinkle100: rgba(230, 224, 255, 1);
+  --periwinkle200: rgba(210, 200, 254, 1);
+  --periwinkle300: rgba(185, 170, 252, 1);
+  --periwinkle400: rgba(155, 135, 250, 1);
+  --periwinkle500: rgba(120, 95, 245, 1);
+  --periwinkle600: rgba(100, 70, 235, 1);
+  --periwinkle700: rgba(85, 55, 215, 1);
+  --periwinkle800: rgba(70, 45, 180, 1);
+  --periwinkle900: rgba(55, 35, 145, 1);
+  --periwinkle950: rgba(35, 20, 90, 1);
+
+  /* Russo Semantic Colors */
+  --accent: var(--periwinkle700);
+  --accent-hover: var(--periwinkle800);
+  --accent-soft: var(--periwinkle50);
+  --accent-subtle: var(--periwinkle100);
+  --accent-border: var(--periwinkle200);
+  --accent-secondary: var(--indigo700);
+  --accent-contrast: #ffffff;
+}
+
+/* ========================================
+   FRANCO — DARK MODE
+======================================== */
+
+:root[data-theme="dark"][data-project="franco"] {
+  --accent: var(--cyan300);
+  --accent-hover: var(--cyan200);
+  --accent-soft: rgba(8, 51, 68, 0.35);
+  --accent-subtle: rgba(8, 51, 68, 0.55);
+  --accent-border: var(--cyan800);
+
+  --accent-secondary: var(--sky300);
+  --accent-contrast: #191a19;
+}
+
+/* ========================================
+   RUSSO — DARK MODE
+======================================== */
+
+:root[data-theme="dark"][data-project="russo"] {
+  --accent: var(--periwinkle300);
+  --accent-hover: var(--periwinkle200);
+  --accent-soft: rgba(35, 20, 90, 0.35);
+  --accent-subtle: rgba(35, 20, 90, 0.55);
+  --accent-border: var(--periwinkle800);
+
+  --accent-secondary: var(--indigo300);
+  --accent-contrast: #191a19;
+}

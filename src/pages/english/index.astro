@@ -1,73 +1,14 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import BoxMain from "../../components/BoxMain.astro";
-import Button from "../../components/Button.astro";
-
-const pageTitle = "English";
+import LanguageLanding from "../../components/language/LanguageLanding.astro";
 ---
 
-<BaseLayout pageTitle={pageTitle + " | Lublio"}>
-  <BoxMain
-    title="English"
-    description="English is the language the world has chosen to understand one another. Whether it’s a negotiation table in New York, a conversation in a London pub, or a startup pitch in Mumbai, it all happens in English. Discover a language that works anywhere and connects you with anyone."
-    language="eng"
-  />
-
-  <div class="button-wrapper">
-    <Button
-      title="Phrases"
-      subtitle="Phrasebook"
-      description="CEFR A1 - B2"
-      language="eng"
-      path="/english/phrasebook"
-      level="phrase"
-    />
-
-    <Button
-      title="Patterns"
-      subtitle="Speaking Pattern"
-      description="CEFR B1 - C1"
-      language="eng"
-      path="/english/pattern"
-      level="pattern"
-    />
-
-    <!-- <Button
-      title="종합 영어"
-      subtitle="English"
-      description="CEFR A1 - B2"
-      language="eng"
-      path="/english/composite"
-      level="composite"
-      isDev="true"
-    /> -->
-
-    <!-- <Button
-      title="Словарь"
-      subtitle="Vocabulary"
-      description="CEFR A1 - C1"
-      language="eng"
-      path="/english/vocabulary"
-      level="vocabulary"
-      isDev="true"
-    /> -->
-  </div>
-</BaseLayout>
-
-<style>
-  .button-wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    margin-bottom: 1rem;
-    margin-top: 3rem;
-  }
-
-  /* Mobile */
-  @media (max-width: 480px) {
-    .button-wrapper {
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-  }
-</style>
+<LanguageLanding
+  slug="english"
+  name="English"
+  nativeName="English"
+  code="ENG"
+  headline="A language that connects the world."
+  description="Explore English through structured learning resources, practical expressions, and speaking patterns. Discover the language and the diverse cultures and societies connected by it."
+  phrasebookDescription="Build a practical foundation in English through everyday expressions, useful phrases, and contextual examples."
+  patternDescription="Develop more natural and nuanced communication through reusable sentence structures and speaking patterns."
+/>

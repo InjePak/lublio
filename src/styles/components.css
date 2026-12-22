@@ -1,0 +1,237 @@
+/* ========================================
+   PROJECT ACCENT COLORS
+======================================== */
+
+.accent-label,
+.accent-index,
+.accent-symbol {
+  color: var(--accent);
+}
+
+.accent-link {
+  color: var(--accent);
+  transition: color 0.25s ease;
+}
+
+.accent-link:hover {
+  color: var(--accent-hover);
+}
+
+/* Topic Hover */
+
+.topic {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.topic:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+/* Article Interaction */
+
+.article-row {
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.article-row:hover .accent-index,
+.article-row:hover .accent-symbol {
+  color: var(--accent-hover);
+}
+
+/* ========================================
+   LANGUAGE DIRECTORY
+======================================== */
+
+.language-directory {
+  margin-top: 80px;
+}
+
+/* Header */
+
+.language-directory-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+
+  padding: 40px 0 32px;
+}
+
+.language-directory-header h3 {
+  margin: 0;
+
+  color: var(--text);
+
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+}
+
+.language-directory-header p {
+  max-width: 480px;
+  margin: 16px 0 0;
+
+  color: var(--muted);
+
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* Grid */
+
+.language-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+/* Language Item */
+
+.language-item {
+  display: grid;
+
+  grid-template-columns: 28px minmax(0, 1fr) auto 16px;
+
+  align-items: center;
+  gap: 12px;
+
+  min-width: 0;
+  min-height: 94px;
+  padding: 16px;
+
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+
+  background: transparent;
+  color: var(--text);
+
+  text-decoration: none;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Index */
+
+.language-item-index {
+  align-self: start;
+  padding-top: 3px;
+
+  color: var(--muted);
+
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Language Name */
+
+.language-item-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  min-width: 0;
+}
+
+.language-item-content strong {
+  color: var(--text);
+
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+
+  overflow-wrap: anywhere;
+}
+
+.language-item-content small {
+  color: var(--muted);
+
+  font-size: 12px;
+}
+
+/* Language Code */
+
+.language-item-code {
+  color: var(--muted);
+
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* Arrow */
+
+.language-item-arrow {
+  color: var(--muted);
+
+  font-size: 14px;
+
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* Hover */
+
+.language-item:hover {
+  background: var(--soft);
+}
+
+.language-item:hover .language-item-arrow {
+  color: var(--text);
+  transform: translate(2px, -2px);
+}
+
+.language-item:focus-visible {
+  position: relative;
+  z-index: 1;
+
+  outline: 2px solid var(--text);
+  outline-offset: -3px;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .language-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+  .language-directory {
+    margin-top: 56px;
+  }
+
+  .language-directory-header {
+    padding: 28px 0 24px;
+  }
+
+  .language-directory-header h3 {
+    font-size: 32px;
+  }
+
+  .language-directory-header p {
+    font-size: 13px;
+  }
+
+  .language-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .language-item {
+    min-height: 76px;
+    padding: 14px;
+  }
+}

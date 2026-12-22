@@ -1,0 +1,563 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/common/Breadcrumbs.astro";
+
+interface Chapter {
+  id: string | number;
+  path: string;
+  [key: string]: unknown;
+}
+
+type LevelKey = "a1" | "a2" | "b1" | "b2";
+
+interface Props {
+  slug: string;
+  language: string;
+  languageName: string;
+  nativeName: string;
+  description: string;
+  chapters: Record<LevelKey, Chapter[]>;
+  subtitleLanguage?: string;
+}
+
+const {
+  slug,
+  language,
+  languageName,
+  nativeName,
+  description,
+  chapters,
+  subtitleLanguage = language === "eng" ? "spa" : "eng",
+} = Astro.props;
+
+const levels: {
+  key: LevelKey;
+  name: string;
+  description: string;
+}[] = [
+  {
+    key: "a1",
+    name: "A1",
+    description: "Beginner",
+  },
+  {
+    key: "a2",
+    name: "A2",
+    description: "Elementary",
+  },
+  {
+    key: "b1",
+    name: "B1",
+    description: "Intermediate",
+  },
+  {
+    key: "b2",
+    name: "B2",
+    description: "Upper Intermediate",
+  },
+];
+
+const basePath = `/${slug}/phrasebook`;
+
+const totalChapters = levels.reduce(
+  (total, level) => total + (chapters[level.key]?.length ?? 0),
+  0,
+);
+
+const getText = (chapter: Chapter, key: string): string => {
+  const value = chapter[key];
+  return typeof value === "string" ? value : "";
+};
+---
+
+<BaseLayout pageTitle={`${languageName} Phrasebook | Lublio`}>
+  <main class="phrasebook">
+    <!-- Breadcrumb -->
+    <Breadcrumbs
+      items={[
+        { label: "HOME", href: "/" },
+        { label: languageName.toUpperCase(), href: `/${slug}/` },
+        { label: "PHRASEBOOK", href: `/${slug}/phrasebook/` },
+      ]}
+    />
+
+    <!-- Hero -->
+    <header class="hero">
+      <!-- <div class="hero-index">
+        <span>LANGUAGE RESOURCES</span>
+        <span>01 / PHRASEBOOK</span>
+      </div> -->
+
+      <div class="hero-content">
+        <div class="hero-main">
+          <p class="eyebrow">
+            {nativeName} / {language.toUpperCase()}
+          </p>
+
+          <h1>{languageName} Phrasebook</h1>
+
+          <p class="hero-description">{description}</p>
+        </div>
+
+        <div class="hero-side">
+          <span class="side-label">LANGUAGE ARCHIVE</span>
+          <span class="side-code">{language.toUpperCase()}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Metadata -->
+    <section class="metadata" aria-label="Phrasebook information">
+      <div class="metadata-item">
+        <span>LANGUAGE</span>
+        <strong>{languageName}</strong>
+      </div>
+
+      <div class="metadata-item">
+        <span>CEFR LEVELS</span>
+        <strong>A1 — B2</strong>
+      </div>
+
+      <div class="metadata-item">
+        <span>CHAPTERS</span>
+        <strong>{totalChapters}</strong>
+      </div>
+    </section>
+
+    <!-- CEFR Navigation -->
+    <nav class="level-navigation" aria-label="CEFR levels">
+      <div class="section-heading">
+        <h2>Learning Levels</h2>
+      </div>
+
+      <div class="level-grid">
+        {levels.map((level) => (
+          <a class="level-card" href={`#level-${level.key}`}>
+            <span class="level-code">{level.name}</span>
+            <span class="level-description">{level.description}</span>
+            <span class="level-arrow">↗</span>
+          </a>
+        ))}
+      </div>
+    </nav>
+
+    <!-- Chapter Archive -->
+    <div class="archive">
+      <div class="section-heading archive-heading">
+        <h2>Chapter Archive</h2>
+      </div>
+
+      {levels.map((level, index) => (
+        <section id={`level-${level.key}`} class="level-section">
+          <header class="level-header">
+            <div class="level-title">
+              <h2>CEFR {level.name}</h2>
+            </div>
+
+            <span class="level-tag">{level.description}</span>
+          </header>
+
+          <div class="chapter-list">
+            {(chapters[level.key] ?? []).map((chapter) => {
+              const title =
+                getText(chapter, language) || getText(chapter, "eng");
+
+              const subtitle = getText(chapter, subtitleLanguage);
+
+              return (
+                <a
+                  class="chapter-item"
+                  href={`${basePath}/${level.key}/${chapter.path}`}
+                >
+                  <span class="chapter-id">
+                    {String(chapter.id).padStart(2, "0")}
+                  </span>
+
+                  <span class="chapter-content">
+                    <strong>{title}</strong>
+                    {subtitle && (
+                      <span class="chapter-subtitle">{subtitle}</span>
+                    )}
+                  </span>
+
+                  <span class="chapter-arrow">↗</span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <!-- Footer -->
+    <footer class="phrasebook-footer">
+      <a href={`/${slug}/`}>← Back to {languageName}</a>
+
+      <span>LUBLIO / LANGUAGE ARCHIVE</span>
+    </footer>
+  </main>
+</BaseLayout>
+
+<style>
+  .phrasebook {
+    width: min(100% - 3rem, var(--page-width, 1240px));
+    margin-inline: auto;
+    padding: 2rem 0 5rem;
+    color: var(--text);
+  }
+
+  .hero {
+    padding: 1.5rem 0 3rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .hero-index {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+  }
+
+  .hero-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 3rem;
+    margin-top: 4.5rem;
+  }
+
+  .hero-main {
+    max-width: 760px;
+  }
+
+  .eyebrow {
+    margin-bottom: 1rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.8rem, 7vw, 5.8rem);
+    line-height: 1.02;
+    letter-spacing: -0.065em;
+    font-weight: 600;
+  }
+
+  .hero-description {
+    max-width: 620px;
+    margin-top: 1.75rem;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .hero-side {
+    display: none;
+    /* display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    flex-shrink: 0; */
+  }
+
+  .side-label {
+    color: var(--muted);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+  }
+
+  .side-code {
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.05em;
+  }
+
+  .metadata {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .metadata-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .metadata-item span {
+    color: var(--muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+  }
+
+  .metadata-item strong {
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .level-navigation {
+    padding: 4rem 0;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-heading > span {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .section-heading h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+  }
+
+  .level-card {
+    position: relative;
+    display: flex;
+    min-height: 125px;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      background 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .level-card:hover {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+
+  .level-code {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.05em;
+  }
+
+  .level-description {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .level-card:hover .level-description {
+    color: inherit;
+    opacity: 0.7;
+  }
+
+  .level-arrow {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+  }
+
+  .archive {
+    padding-top: 1rem;
+  }
+
+  .archive-heading {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .level-section {
+    padding: 2.5rem 0;
+    scroll-margin-top: 2rem;
+  }
+
+  .level-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .level-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .level-title h2 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+  }
+
+  .level-tag {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .chapter-list {
+    border-top: 1px solid var(--line);
+  }
+
+  .chapter-item {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    text-decoration: none;
+    transition: padding 180ms ease;
+  }
+
+  .chapter-item:hover {
+    padding-left: 0.5rem;
+  }
+
+  .chapter-id {
+    width: 2rem;
+    flex-shrink: 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .chapter-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .chapter-content strong {
+    font-size: 1.2rem;
+    font-weight: 500;
+  }
+
+  .chapter-subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .chapter-arrow {
+    color: var(--muted);
+    transition: transform 180ms ease;
+  }
+
+  .chapter-item:hover .chapter-arrow {
+    transform: translate(3px, -3px);
+    color: var(--text);
+  }
+
+  .phrasebook-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.75rem;
+  }
+
+  .phrasebook-footer a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .phrasebook-footer span {
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  @media (max-width: 800px) {
+    .hero-content {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .hero-side {
+      align-items: flex-start;
+    }
+
+    .level-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .phrasebook {
+      width: calc(100% - 2rem);
+      padding-top: 1.25rem;
+    }
+
+    .hero {
+      padding-bottom: 2rem;
+    }
+
+    .hero-index {
+      font-size: 0.6rem;
+    }
+
+    h1 {
+      font-size: 3rem;
+    }
+
+    .hero-description {
+      font-size: 0.9rem;
+    }
+
+    .metadata {
+      gap: 1rem;
+    }
+
+    .metadata-item strong {
+      font-size: 0.8rem;
+    }
+
+    .level-navigation {
+      padding: 3rem 0;
+    }
+
+    .level-card {
+      min-height: 110px;
+      padding: 1rem;
+    }
+
+    .level-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .chapter-item {
+      gap: 0.75rem;
+    }
+
+    .chapter-content strong {
+      font-size: 0.85rem;
+    }
+
+    .phrasebook-footer {
+      flex-direction: column;
+    }
+  }
+</style>

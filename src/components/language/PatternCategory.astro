@@ -1,0 +1,654 @@
+---
+import Breadcrumbs from "../../components/common/Breadcrumbs.astro";
+
+interface Pattern {
+  id: number;
+  pattern: string;
+  translation: string;
+  b1: string[];
+  b2: string[];
+  c1: string[];
+}
+
+interface Chapter {
+  id: number;
+  path: string;
+  kor: string;
+  eng: string;
+  spa: string;
+  por: string;
+  fra: string;
+  deu: string;
+  rus: string;
+  heb: string;
+  kaz: string;
+  tur: string;
+  ita: string;
+  pol: string;
+  ces: string;
+  hun: string;
+  nld: string;
+  swe: string;
+  dan: string;
+  lux: string;
+}
+
+interface Props {
+  slug: string;
+  language: string;
+  languageName: string;
+  chapter: Chapter;
+  patterns: Pattern[];
+}
+
+const {
+  slug,
+  language,
+  languageName,
+  chapter,
+  patterns = [],
+} = Astro.props as Props;
+
+type LanguageKey =
+  | "eng"
+  | "spa"
+  | "por"
+  | "fra"
+  | "deu"
+  | "rus"
+  | "heb"
+  | "kaz"
+  | "tur"
+  | "ita"
+  | "pol"
+  | "ces"
+  | "hun"
+  | "nld"
+  | "swe"
+  | "dan"
+  | "lux";
+
+interface Translation {
+  home: string;
+  patterns: string;
+  archive: string;
+  category: string;
+  description: string;
+  categoryLabel: string;
+  patternsLabel: string;
+  level: string;
+  section: string;
+  expressions: string;
+  allCategories: string;
+}
+
+const translations: Record<LanguageKey, Translation> = {
+  eng: {
+    home: "HOME",
+    patterns: "PATTERNS",
+    archive: "ENGLISH LANGUAGE ARCHIVE",
+    category: "CATEGORY",
+    description:
+      "Explore useful sentence structures for expressing yourself naturally. Study each pattern through examples at three different CEFR levels.",
+    categoryLabel: "CATEGORY",
+    patternsLabel: "PATTERNS",
+    level: "CEFR LEVEL",
+    section: "Expression patterns",
+    expressions: "EXPRESSIONS",
+    allCategories: "← ALL CATEGORIES",
+  },
+  fra: {
+    home: "ACCUEIL",
+    patterns: "EXPRESSIONS",
+    archive: "ARCHIVE LINGUISTIQUE",
+    category: "CATÉGORIE",
+    description:
+      "Découvrez des structures de phrases utiles pour vous exprimer naturellement. Étudiez chaque modèle à travers des exemples de trois niveaux du CECR.",
+    categoryLabel: "CATÉGORIE",
+    patternsLabel: "STRUCTURES",
+    level: "NIVEAU CECR",
+    section: "Structures d’expression",
+    expressions: "EXPRESSIONS",
+    allCategories: "← TOUTES LES CATÉGORIES",
+  },
+  deu: {
+    home: "STARTSEITE",
+    patterns: "REDEMITTEL",
+    archive: "SPRACHARCHIV",
+    category: "KATEGORIE",
+    description:
+      "Entdecke nützliche Satzstrukturen, um dich natürlich auszudrücken. Lerne jedes Muster anhand von Beispielen auf drei verschiedenen GER-Niveaus.",
+    categoryLabel: "KATEGORIE",
+    patternsLabel: "REDEMITTEL",
+    level: "GER-NIVEAU",
+    section: "Ausdrucksmuster",
+    expressions: "AUSDRÜCKE",
+    allCategories: "← ALLE KATEGORIEN",
+  },
+  rus: {
+    home: "ГЛАВНАЯ",
+    patterns: "РЕЧЕВЫЕ МОДЕЛИ",
+    archive: "ЯЗЫКОВОЙ АРХИВ",
+    category: "КАТЕГОРИЯ",
+    description:
+      "Изучайте полезные речевые конструкции для естественного общения. Осваивайте каждую модель на примерах трёх уровней CEFR.",
+    categoryLabel: "КАТЕГОРИЯ",
+    patternsLabel: "МОДЕЛИ",
+    level: "УРОВЕНЬ CEFR",
+    section: "Речевые модели",
+    expressions: "ВЫРАЖЕНИЙ",
+    allCategories: "← ВСЕ КАТЕГОРИИ",
+  },
+  ita: {
+    home: "HOME",
+    patterns: "STRUTTURE",
+    archive: "ARCHIVIO LINGUISTICO",
+    category: "CATEGORIA",
+    description:
+      "Scopri strutture linguistiche utili per esprimerti in modo naturale. Studia ogni modello attraverso esempi di tre diversi livelli QCER.",
+    categoryLabel: "CATEGORIA",
+    patternsLabel: "STRUTTURE",
+    level: "LIVELLO QCER",
+    section: "Modelli espressivi",
+    expressions: "ESPRESSIONI",
+    allCategories: "← TUTTE LE CATEGORIE",
+  },
+  spa: {
+    home: "INICIO",
+    patterns: "ESTRUCTURAS",
+    archive: "ARCHIVO LINGÜÍSTICO",
+    category: "CATEGORÍA",
+    description:
+      "Explora estructuras útiles para expresarte con naturalidad. Estudia cada patrón mediante ejemplos de tres niveles diferentes del MCER.",
+    categoryLabel: "CATEGORÍA",
+    patternsLabel: "PATRONES",
+    level: "NIVEL MCER",
+    section: "Patrones de expresión",
+    expressions: "EXPRESIONES",
+    allCategories: "← TODAS LAS CATEGORÍAS",
+  },
+  por: {
+    home: "INÍCIO",
+    patterns: "ESTRUTURAS",
+    archive: "ARQUIVO LINGUÍSTICO",
+    category: "CATEGORIA",
+    description:
+      "Explore estruturas úteis para se expressar naturalmente. Estude cada padrão através de exemplos de três níveis diferentes do QECR.",
+    categoryLabel: "CATEGORIA",
+    patternsLabel: "PADRÕES",
+    level: "NÍVEL QECR",
+    section: "Padrões de expressão",
+    expressions: "EXPRESSÕES",
+    allCategories: "← TODAS AS CATEGORIAS",
+  },
+  tur: {
+    home: "ANA SAYFA",
+    patterns: "KONUŞMA KALIPLARI",
+    archive: "DİL ARŞİVİ",
+    category: "KATEGORİ",
+    description:
+      "Kendinizi doğal bir şekilde ifade etmek için kullanışlı cümle yapılarını keşfedin. Her kalıbı üç farklı CEFR seviyesindeki örneklerle inceleyin.",
+    categoryLabel: "KATEGORİ",
+    patternsLabel: "KALIPLAR",
+    level: "CEFR SEVİYESİ",
+    section: "İfade kalıpları",
+    expressions: "İFADE",
+    allCategories: "← TÜM KATEGORİLER",
+  },
+  pol: {
+    home: "STRONA GŁÓWNA",
+    patterns: "ZWROTY",
+    archive: "ARCHIWUM JĘZYKOWE",
+    category: "KATEGORIA",
+    description:
+      "Poznaj przydatne struktury zdań, które pomogą Ci wyrażać się naturalnie. Ucz się każdego wzorca na przykładach z trzech poziomów CEFR.",
+    categoryLabel: "KATEGORIA",
+    patternsLabel: "ZWROTY",
+    level: "POZIOM CEFR",
+    section: "Wzorce wypowiedzi",
+    expressions: "WYRAŻEŃ",
+    allCategories: "← WSZYSTKIE KATEGORIE",
+  },
+  ces: {
+    home: "DOMŮ",
+    patterns: "VÝRAZY",
+    archive: "JAZYKOVÝ ARCHIV",
+    category: "KATEGORIE",
+    description:
+      "Objevte užitečné větné struktury pro přirozené vyjadřování. Studujte každý vzorec na příkladech ze tří úrovní CEFR.",
+    categoryLabel: "KATEGORIE",
+    patternsLabel: "VZORCE",
+    level: "ÚROVEŇ CEFR",
+    section: "Komunikační vzorce",
+    expressions: "VÝRAZŮ",
+    allCategories: "← VŠECHNY KATEGORIE",
+  },
+  hun: {
+    home: "FŐOLDAL",
+    patterns: "KIFEJEZÉSEK",
+    archive: "NYELVI ARCHÍVUM",
+    category: "KATEGÓRIA",
+    description:
+      "Fedezz fel hasznos mondatszerkezeteket a természetes önkifejezéshez. Tanulmányozd az egyes mintákat három különböző CEFR-szint példáin keresztül.",
+    categoryLabel: "KATEGÓRIA",
+    patternsLabel: "MINTÁK",
+    level: "CEFR-SZINT",
+    section: "Kifejezési minták",
+    expressions: "KIFEJEZÉS",
+    allCategories: "← ÖSSZES KATEGÓRIA",
+  },
+  nld: {
+    home: "HOME",
+    patterns: "UITDRUKKINGEN",
+    archive: "TAALARCHIEF",
+    category: "CATEGORIE",
+    description:
+      "Ontdek nuttige zinsstructuren om jezelf op een natuurlijke manier uit te drukken. Bestudeer elk patroon met voorbeelden op drie ERK-niveaus.",
+    categoryLabel: "CATEGORIE",
+    patternsLabel: "PATRONEN",
+    level: "ERK-NIVEAU",
+    section: "Uitdrukkingspatronen",
+    expressions: "UITDRUKKINGEN",
+    allCategories: "← ALLE CATEGORIEËN",
+  },
+  swe: {
+    home: "HEM",
+    patterns: "UTTRYCK",
+    archive: "SPRÅKARKIV",
+    category: "KATEGORI",
+    description:
+      "Upptäck användbara meningsstrukturer för att uttrycka dig naturligt. Studera varje mönster med exempel från tre olika CEFR-nivåer.",
+    categoryLabel: "KATEGORI",
+    patternsLabel: "MÖNSTER",
+    level: "CEFR-NIVÅ",
+    section: "Uttrycksmönster",
+    expressions: "UTTRYCK",
+    allCategories: "← ALLA KATEGORIER",
+  },
+  dan: {
+    home: "HJEM",
+    patterns: "UDTRYK",
+    archive: "SPROGARKIV",
+    category: "KATEGORI",
+    description:
+      "Udforsk nyttige sætningsstrukturer, så du kan udtrykke dig naturligt. Studér hvert mønster med eksempler fra tre forskellige CEFR-niveauer.",
+    categoryLabel: "KATEGORI",
+    patternsLabel: "MØNSTRE",
+    level: "CEFR-NIVEAU",
+    section: "Udtryksmønstre",
+    expressions: "UDTRYK",
+    allCategories: "← ALLE KATEGORIER",
+  },
+  lux: {
+    home: "DOHEEM",
+    patterns: "AUSDRÉCK",
+    archive: "SPROOCHARCHIV",
+    category: "KATEGORIE",
+    description:
+      "Entdeckt nëtzlech Sazstrukture fir Iech natierlech auszedrécken. Léiert all Muster mat Beispiller aus dräi verschiddene CEFR-Niveauen.",
+    categoryLabel: "KATEGORIE",
+    patternsLabel: "MUSTER",
+    level: "CEFR-NIVEAU",
+    section: "Ausdrocksmuster",
+    expressions: "AUSDRÉCK",
+    allCategories: "← ALL KATEGORIEN",
+  },
+  heb: {
+    home: "דף הבית",
+    patterns: "דפוסי דיבור",
+    archive: "ארכיון שפה",
+    category: "קטגוריה",
+    description:
+      "גלו מבני משפטים שימושיים לביטוי טבעי. למדו כל דפוס באמצעות דוגמאות משלוש רמות שונות של CEFR.",
+    categoryLabel: "קטגוריה",
+    patternsLabel: "דפוסים",
+    level: "רמת CEFR",
+    section: "דפוסי ביטוי",
+    expressions: "ביטויים",
+    allCategories: "← כל הקטגוריות",
+  },
+  kaz: {
+    home: "БАСТЫ БЕТ",
+    patterns: "СӨЙЛЕУ ҮЛГІЛЕРІ",
+    archive: "ТІЛ МҰРАҒАТЫ",
+    category: "САНАТ",
+    description:
+      "Өз ойыңызды табиғи жеткізуге көмектесетін пайдалы сөйлем құрылымдарын зерттеңіз. Әр үлгіні CEFR жүйесінің үш деңгейіндегі мысалдар арқылы үйреніңіз.",
+    categoryLabel: "САНАТ",
+    patternsLabel: "ҮЛГІЛЕР",
+    level: "CEFR ДЕҢГЕЙІ",
+    section: "Сөйлеу үлгілері",
+    expressions: "ӨРНЕК",
+    allCategories: "← БАРЛЫҚ САНАТТАР",
+  },
+};
+
+const langKey = language as LanguageKey;
+const t = translations[langKey] ?? translations.eng;
+
+const categoryTitle = chapter[langKey] || chapter.eng;
+
+const pageTitle = `${categoryTitle} | ${languageName} Patterns`;
+---
+
+<main class="pattern-page">
+  <Breadcrumbs
+    items={[
+      { label: "HOME", href: "/" },
+      { label: languageName.toUpperCase(), href: `/${slug}/` },
+      { label: "PATTERN", href: `/${slug}/pattern/` },
+      { label: categoryTitle.toUpperCase() },
+    ]}
+  />
+
+  <header class="category-hero">
+    <div class="hero-main">
+      <p class="eyebrow">
+        {languageName.toUpperCase()} {t.archive} / {t.category}{" "}
+        {String(chapter.id).padStart(2, "0")}
+      </p>
+
+      <h1>{categoryTitle}</h1>
+
+      <p class="hero-translation">
+        {langKey === "eng" ? chapter.spa : chapter.eng}
+      </p>
+
+      <p class="hero-description">{t.description}</p>
+    </div>
+
+    <aside class="hero-meta">
+      <div class="meta-item">
+        <span>{t.categoryLabel}</span>
+        <strong>{String(chapter.id).padStart(2, "0")} / 10</strong>
+      </div>
+
+      <div class="meta-item">
+        <span>{t.patternsLabel}</span>
+        <strong>{String(patterns.length).padStart(2, "0")}</strong>
+      </div>
+
+      <div class="meta-item">
+        <span>{t.level}</span>
+        <strong>B1 — C1</strong>
+      </div>
+    </aside>
+  </header>
+
+  <section class="patterns-section">
+    <header class="section-heading">
+      <h2>{t.section}</h2>
+
+      <span class="section-count">
+        {String(patterns.length).padStart(2, "0")} {t.expressions}
+      </span>
+    </header>
+
+    <div class="pattern-list">
+      {patterns.map((post: Pattern) => (
+        <a
+          class="pattern-card"
+          href={`/${slug}/pattern/${chapter.path}/${post.id}/`}
+        >
+          <span class="pattern-index">{String(post.id).padStart(2, "0")}</span>
+
+          <div class="pattern-content">
+            <h3>{post.pattern}</h3>
+            <p>{post.translation}</p>
+          </div>
+
+          <span class="pattern-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+</main>
+
+<style>
+  .pattern-page {
+    width: min(calc(100% - 48px), 1240px);
+    margin-inline: auto;
+    padding-block: 48px 80px;
+    color: var(--text);
+  }
+
+  .breadcrumbs,
+  .eyebrow,
+  .hero-meta,
+  .section-count,
+  .pattern-index,
+  .pattern-footer {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  .breadcrumbs a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .breadcrumbs .current {
+    color: var(--text);
+  }
+
+  .category-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 190px;
+    align-items: end;
+    gap: 64px;
+    padding-block: 80px 88px;
+  }
+
+  .eyebrow {
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .hero-main h1 {
+    max-width: 900px;
+    margin: 0;
+    font-size: clamp(42px, 6vw, 76px);
+    line-height: 1.05;
+    letter-spacing: -0.06em;
+    font-weight: 500;
+  }
+
+  .hero-translation {
+    margin-top: 20px;
+    font-size: 17px;
+    color: var(--muted);
+  }
+
+  .hero-description {
+    max-width: 600px;
+    margin-top: 28px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-left: 20px;
+    border-left: 1px solid var(--line);
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .meta-item span {
+    color: var(--muted);
+  }
+
+  .meta-item strong {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-block: 20px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .section-heading h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .section-heading h2 span,
+  .section-count {
+    color: var(--muted);
+  }
+
+  .pattern-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pattern-card {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) 32px;
+    align-items: center;
+    gap: 24px;
+    padding: 26px 8px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      background 180ms ease,
+      padding 180ms ease;
+  }
+
+  .pattern-card:hover {
+    background: var(--soft);
+  }
+
+  .pattern-index {
+    align-self: start;
+    padding-top: 5px;
+    color: var(--muted);
+  }
+
+  .pattern-content h3 {
+    margin: 0;
+    font-size: clamp(17px, 2vw, 22px);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+  }
+
+  .pattern-content p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .pattern-arrow {
+    justify-self: end;
+    font-size: 20px;
+    color: var(--muted);
+    transition: transform 180ms ease;
+  }
+
+  .pattern-card:hover .pattern-arrow {
+    color: var(--text);
+    transform: translate(3px, -3px);
+  }
+
+  .pattern-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 32px;
+    color: var(--muted);
+  }
+
+  .pattern-footer a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .pattern-footer a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (max-width: 760px) {
+    .pattern-page {
+      width: min(calc(100% - 36px), 1240px);
+      padding-top: 32px;
+    }
+
+    .category-hero {
+      grid-template-columns: 1fr;
+      gap: 36px;
+      padding-block: 52px 60px;
+    }
+
+    .hero-main h1 {
+      font-size: clamp(40px, 11vw, 64px);
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 20px 0 0;
+      border-left: none;
+      border-top: 1px solid var(--line);
+    }
+
+    .meta-item strong {
+      font-size: 11px;
+    }
+
+    .pattern-card {
+      grid-template-columns: 32px minmax(0, 1fr) 20px;
+      gap: 12px;
+      padding-block: 22px;
+    }
+
+    .pattern-content h3 {
+      font-size: 17px;
+    }
+
+    .pattern-content p {
+      font-size: 12px;
+    }
+
+    .pattern-footer {
+      flex-direction: column;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pattern-card,
+    .pattern-arrow {
+      transition: none;
+    }
+  }
+</style>

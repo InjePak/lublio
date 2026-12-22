@@ -1,9 +1,9 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import Box2 from "../../../components/Box2.astro";
-import Button3 from "../../../components/Button3.astro";
+import PatternCategory from "../../../components/language/PatternCategory.astro";
 
 import chapters from "../../../assets/json/patterns/chapters.json";
+
 import chapter1 from "../../../assets/json/patterns/czech/chapter1.json";
 import chapter2 from "../../../assets/json/patterns/czech/chapter2.json";
 import chapter3 from "../../../assets/json/patterns/czech/chapter3.json";
@@ -15,72 +15,46 @@ import chapter8 from "../../../assets/json/patterns/czech/chapter8.json";
 import chapter9 from "../../../assets/json/patterns/czech/chapter9.json";
 import chapter10 from "../../../assets/json/patterns/czech/chapter10.json";
 
-// 1. 빌드 시 생성될 모든 경로를 정의합니다.
-export async function getStaticPaths() {
-  // 모든 레벨의 모든 챕터를 하나의 배열로 평탄화(flatten)하여 경로를 생성합니다.
-  return chapters.map((chapter) => ({
+const slug = "czech";
+const language = "ces";
+const languageName = "Czech";
+
+export function getStaticPaths() {
+  const chapterData = [
+    chapter1,
+    chapter2,
+    chapter3,
+    chapter4,
+    chapter5,
+    chapter6,
+    chapter7,
+    chapter8,
+    chapter9,
+    chapter10,
+  ];
+
+  return chapters.map((chapter, index) => ({
     params: {
-      path: chapter.path, // [path] 부분에 들어갈 값
+      path: chapter.path,
     },
-    props: { chapter },
+    props: {
+      chapter,
+      patterns: chapterData[index],
+    },
   }));
 }
 
-// 2. 위에서 넘겨준 props를 받아옵니다.
-const { path } = Astro.params;
-const { chapter } = Astro.props;
+const { chapter, patterns } = Astro.props;
 
-// Chapter 지정
-let jsonData;
-switch (chapter.id) {
-  case 1:
-    jsonData = chapter1;
-    break;
-  case 2:
-    jsonData = chapter2;
-    break;
-  case 3:
-    jsonData = chapter3;
-    break;
-  case 4:
-    jsonData = chapter4;
-    break;
-  case 5:
-    jsonData = chapter5;
-    break;
-  case 6:
-    jsonData = chapter6;
-    break;
-  case 7:
-    jsonData = chapter7;
-    break;
-  case 8:
-    jsonData = chapter8;
-    break;
-  case 9:
-    jsonData = chapter9;
-    break;
-  case 10:
-    jsonData = chapter10;
-    break;
-  default:
-    jsonData = chapter1;
-    break;
-}
+const pageTitle = `${chapter.ces} | Czech Pattern`;
 ---
 
-<BaseLayout pageTitle={chapter.eng + " | Lublio"}>
-  <Box2 title={chapter.ces} subtitle={chapter.eng} language="ces" />
-
-  {
-    jsonData.map((post: any) => (
-      <Button3
-        id={post.id}
-        title={post.pattern}
-        subtitle={post.translation}
-        language="ces"
-        path={"/czech/pattern/" + path + "/" + post.id}
-      />
-    ))
-  }
+<BaseLayout pageTitle={pageTitle}>
+  <PatternCategory
+    slug={slug}
+    language={language}
+    languageName={languageName}
+    chapter={chapter}
+    patterns={patterns}
+  />
 </BaseLayout>

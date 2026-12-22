@@ -1,0 +1,590 @@
+---
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../../components/common/Breadcrumbs.astro";
+import { languages } from "../../../../data/languages/languages";
+
+/* ========================================
+   TYPES
+======================================== */
+
+type LanguageSlug = keyof typeof languages;
+
+type PatternChapter = {
+  id: number;
+  path: string;
+};
+
+type PatternPost = {
+  id: number;
+  pattern: string;
+  translation: string;
+  b1?: string[];
+  b2?: string[];
+  c1?: string[];
+};
+
+/* ========================================
+   STATIC ROUTES
+======================================== */
+
+export async function getStaticPaths() {
+  type JsonModule = {
+    default?: unknown;
+  };
+
+  const files = import.meta.glob<JsonModule>(
+    "../../../../data/languages/*/patterns/*.json",
+    { eager: true },
+  );
+
+  const fileEntries = Object.entries(files) as [string, JsonModule][];
+
+  const routes: {
+    params: {
+      language: string;
+      path: string;
+      pattern: string;
+    };
+    props: {
+      post: PatternPost;
+      language: LanguageSlug;
+    };
+  }[] = [];
+
+  const getJsonData = (module: JsonModule | undefined): unknown =>
+    module?.default ?? module;
+
+  // Discover supported languages from shared configuration.
+  const supportedLanguages = Object.keys(languages) as LanguageSlug[];
+
+  for (const language of supportedLanguages) {
+    // Find language-specific chapters.json.
+    const chaptersEntry = fileEntries.find(([filePath]) =>
+      filePath
+        .replace(/\\/g, "/")
+        .endsWith(`/languages/${language}/patterns/chapters.json`),
+    );
+
+    // Skip languages without Pattern data.
+    if (!chaptersEntry) continue;
+
+    const chaptersData = getJsonData(chaptersEntry[1]);
+
+    if (!Array.isArray(chaptersData)) {
+      console.warn(`[Patterns] Invalid chapters.json for ${language}`);
+      continue;
+    }
+
+    const chapters = chaptersData as PatternChapter[];
+
+    for (const chapter of chapters) {
+      // Find corresponding chapter JSON.
+      const chapterEntry = fileEntries.find(([filePath]) =>
+        filePath
+          .replace(/\\/g, "/")
+          .endsWith(
+            `/languages/${language}/patterns/chapter${chapter.id}.json`,
+          ),
+      );
+
+      if (!chapterEntry) {
+        console.warn(
+          `[Patterns] Missing chapter${chapter.id}.json for ${language}`,
+        );
+        continue;
+      }
+
+      const chapterData = getJsonData(chapterEntry[1]);
+
+      if (!Array.isArray(chapterData)) {
+        console.warn(
+          `[Patterns] Invalid chapter${chapter.id}.json for ${language}`,
+        );
+        continue;
+      }
+
+      const slug = chapter.path?.split("/").filter(Boolean).pop();
+
+      if (!slug) continue;
+
+      const posts = chapterData as PatternPost[];
+
+      // Generate a route for every pattern.
+      for (const post of posts) {
+        routes.push({
+          params: {
+            language,
+            path: slug,
+            pattern: String(post.id),
+          },
+          props: {
+            post,
+            language,
+          },
+        });
+      }
+    }
+  }
+
+  return routes;
+}
+
+/* ========================================
+   PAGE DATA
+======================================== */
+
+const { post, language } = Astro.props as {
+  post: PatternPost;
+  language: LanguageSlug;
+};
+
+const currentLanguage = languages[language];
+const category = Astro.params.path ?? "";
+
+/* ========================================
+   CEFR LEVELS
+======================================== */
+
+const levels = [
+  {
+    id: "b1",
+    label: "Intermediate",
+    level: "B1",
+    data: post.b1 ?? [],
+  },
+  {
+    id: "b2",
+    label: "Upper Intermediate",
+    level: "B2",
+    data: post.b2 ?? [],
+  },
+  {
+    id: "c1",
+    label: "Advanced",
+    level: "C1",
+    data: post.c1 ?? [],
+  },
+].filter((level) => level.data.length > 0);
+---
+
+<BaseLayout pageTitle={`${post.pattern} | ${currentLanguage.name} | Lublio`}>
+  <main class="language-page">
+    <!-- Page Header -->
+    <header class="language-header">
+      <Breadcrumbs
+        items={[
+          { label: "HOME", href: "/" },
+          {
+            label: currentLanguage.name.toUpperCase(),
+            href: `/${language}/`,
+          },
+          {
+            label: "PATTERN",
+            href: `/${language}/pattern/`,
+          },
+          {
+            label: category.replace(/-/g, " ").toUpperCase(),
+            href: `/${language}/pattern/${category}/`,
+          },
+          {
+            label: post.pattern.toUpperCase(),
+          },
+        ]}
+      />
+
+      <div class="language-heading-grid">
+        <div>
+          <p class="language-eyebrow">
+            {currentLanguage.name.toUpperCase()} PATTERNS
+          </p>
+
+          <h1>{post.pattern}</h1>
+
+          <p class="language-translation">{post.translation}</p>
+        </div>
+
+        <div class="language-meta">
+          <span>REFERENCE</span>
+
+          <strong>{String(post.id).padStart(2, "0")}</strong>
+
+          <span>CEFR LEVELS</span>
+
+          <strong>B1 — C1</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- Level Navigation -->
+    <nav class="level-navigation" aria-label="CEFR levels">
+      <span class="navigation-label">ON THIS PAGE</span>
+
+      {levels.map((level, index) => (
+        <a href={`#${level.id}`}>
+          <span>{String(index + 1).padStart(2, "0")}</span>
+
+          {level.level}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Phrase Sections -->
+    <div class="language-content">
+      {levels.map((level, index) => (
+        <section class="level-section" id={level.id}>
+          <header class="level-header">
+            <div>
+              <span class="level-index">
+                SECTION {String(index + 1).padStart(2, "0")}
+              </span>
+
+              <h2>{level.label}</h2>
+            </div>
+
+            <div class="level-meta">
+              <span class="level-badge">CEFR {level.level}</span>
+
+              <span class="phrase-count">
+                {String(level.data.length).padStart(2, "0")} EXAMPLES
+              </span>
+            </div>
+          </header>
+
+          <div class="phrase-list">
+            {level.data.map((phrase: string, phraseIndex: number) => (
+              <article class="phrase-entry">
+                <span class="phrase-number">
+                  {String(phraseIndex + 1).padStart(2, "0")}
+                </span>
+
+                <p lang={currentLanguage.htmlLang}>{phrase}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  /* --------------------------------------------------
+     PAGE LAYOUT
+  -------------------------------------------------- */
+
+  .language-page {
+    width: min(calc(100% - 48px), 1240px);
+    margin-inline: auto;
+    padding-block: 64px 80px;
+    color: var(--text);
+  }
+
+  /* --------------------------------------------------
+     TYPOGRAPHY
+  -------------------------------------------------- */
+
+  .language-eyebrow,
+  .language-meta,
+  .navigation-label,
+  .level-index,
+  .level-meta,
+  .phrase-number,
+  .language-footer {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* --------------------------------------------------
+     PAGE HEADER
+  -------------------------------------------------- */
+
+  .language-heading-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 180px;
+    gap: 48px;
+
+    padding-block: 72px;
+  }
+
+  .language-eyebrow {
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .language-header h1 {
+    max-width: 800px;
+
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.08;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+
+    margin: 0;
+  }
+
+  .language-translation {
+    color: var(--muted);
+    font-size: 19px;
+    line-height: 1.5;
+    margin-top: 24px;
+  }
+
+  /* --------------------------------------------------
+     PAGE METADATA
+  -------------------------------------------------- */
+
+  .language-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+
+    color: var(--muted);
+
+    border-left: 1px solid var(--line);
+    padding-left: 24px;
+  }
+
+  .language-meta strong {
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
+
+  /* --------------------------------------------------
+     LEVEL NAVIGATION
+  -------------------------------------------------- */
+
+  .level-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+
+    padding-block: 20px;
+
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .navigation-label {
+    color: var(--muted);
+    margin-right: auto;
+  }
+
+  .level-navigation a {
+    display: flex;
+    gap: 8px;
+
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+  }
+
+  .level-navigation a span {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .level-navigation a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* --------------------------------------------------
+     CONTENT
+  -------------------------------------------------- */
+
+  .language-content {
+    padding-top: 64px;
+  }
+
+  .level-section {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 48px;
+
+    padding-block: 48px;
+
+    border-bottom: 1px solid var(--line);
+
+    scroll-margin-top: 32px;
+  }
+
+  /* --------------------------------------------------
+     LEVEL HEADER
+  -------------------------------------------------- */
+
+  .level-header {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .level-index {
+    color: var(--muted);
+  }
+
+  .level-header h2 {
+    font-size: 25px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+
+    margin-top: 12px;
+  }
+
+  .level-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    color: var(--muted);
+  }
+
+  .level-badge {
+    color: var(--text);
+  }
+
+  /* --------------------------------------------------
+     PHRASE LIST
+  -------------------------------------------------- */
+
+  .phrase-list {
+    min-width: 0;
+  }
+
+  .phrase-entry {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+
+    padding-block: 24px;
+
+    border-bottom: 1px solid var(--line);
+  }
+
+  .phrase-entry:first-child {
+    padding-top: 0;
+  }
+
+  .phrase-entry:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .phrase-number {
+    color: var(--muted);
+    padding-top: 5px;
+  }
+
+  .phrase-entry p {
+    font-size: 18px;
+    line-height: 1.7;
+    font-weight: 400;
+
+    overflow-wrap: break-word;
+    margin: 0;
+  }
+
+  /* --------------------------------------------------
+     FOOTER
+  -------------------------------------------------- */
+
+  .language-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding-top: 32px;
+
+    color: var(--muted);
+  }
+
+  .language-footer a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .language-footer a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* --------------------------------------------------
+     RESPONSIVE
+  -------------------------------------------------- */
+
+  @media (max-width: 760px) {
+    .language-page {
+      width: min(calc(100% - 36px), 1240px);
+      padding-top: 36px;
+    }
+
+    .language-heading-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+      padding-block: 48px;
+    }
+
+    .language-meta {
+      display: grid;
+      grid-template-columns: auto 1fr;
+
+      border-left: none;
+      border-top: 1px solid var(--line);
+
+      padding: 20px 0 0;
+    }
+
+    .language-meta strong {
+      margin-bottom: 0;
+    }
+
+    .level-navigation {
+      gap: 16px;
+    }
+
+    .navigation-label {
+      width: 100%;
+    }
+
+    .language-content {
+      padding-top: 32px;
+    }
+
+    .level-section {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding-block: 36px;
+    }
+
+    .level-header {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .level-header h2 {
+      font-size: 22px;
+    }
+
+    .level-meta {
+      align-items: flex-end;
+    }
+
+    .phrase-entry {
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 12px;
+      padding-block: 20px;
+    }
+
+    .phrase-entry p {
+      font-size: 16px;
+    }
+  }
+</style>

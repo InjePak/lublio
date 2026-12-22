@@ -1,0 +1,646 @@
+---
+import Breadcrumbs from "../../components/common/Breadcrumbs.astro";
+
+interface Chapter {
+  id: number;
+  path: string;
+  kor: string;
+  eng: string;
+  spa: string;
+  por: string;
+  fra: string;
+  deu: string;
+  rus: string;
+  heb: string;
+  kaz: string;
+  tur: string;
+  ita: string;
+  pol: string;
+  ces: string;
+  hun: string;
+  nld: string;
+  swe: string;
+  dan: string;
+  lux: string;
+}
+
+interface Props {
+  slug: string;
+  language: string;
+  languageName: string;
+  chapters: Chapter[];
+}
+
+const { slug, language, languageName, chapters = [] } = Astro.props as Props;
+
+type LanguageKey =
+  | "eng"
+  | "spa"
+  | "por"
+  | "fra"
+  | "deu"
+  | "rus"
+  | "heb"
+  | "kaz"
+  | "tur"
+  | "ita"
+  | "pol"
+  | "ces"
+  | "hun"
+  | "nld"
+  | "swe"
+  | "dan"
+  | "lux";
+
+const translations: Record<
+  string,
+  {
+    home: string;
+    patterns: string;
+    eyebrow: string;
+    title: string;
+    description: string;
+    collection: string;
+    categories: string;
+    level: string;
+    language: string;
+    section: string;
+    patternsCount: string;
+    footer: string;
+  }
+> = {
+  eng: {
+    home: "HOME",
+    patterns: "PATTERNS",
+    eyebrow: "LANGUAGE ARCHIVE / COMMUNICATION",
+    title: "Speaking Patterns",
+    description:
+      "Develop more natural and nuanced communication through reusable sentence structures. Explore practical expressions and learn to communicate with greater precision across different contexts.",
+    collection: "COLLECTION",
+    categories: "CATEGORIES",
+    level: "CEFR LEVEL",
+    language: "LANGUAGE",
+    section: "Expression categories",
+    patternsCount: "PATTERNS",
+    footer: "COMMUNICATION PATTERNS",
+  },
+  fra: {
+    home: "ACCUEIL",
+    patterns: "EXPRESSIONS",
+    eyebrow: "ARCHIVE LINGUISTIQUE / COMMUNICATION",
+    title: "Structures d'expression",
+    description:
+      "Développez une communication plus naturelle et nuancée grâce à des structures de phrases réutilisables. Découvrez des expressions pratiques adaptées à différents contextes.",
+    collection: "COLLECTION",
+    categories: "CATÉGORIES",
+    level: "NIVEAU CECR",
+    language: "LANGUE",
+    section: "Catégories d'expression",
+    patternsCount: "STRUCTURES",
+    footer: "STRUCTURES DE COMMUNICATION",
+  },
+  deu: {
+    home: "STARTSEITE",
+    patterns: "REDEMITTEL",
+    eyebrow: "SPRACHARCHIV / KOMMUNIKATION",
+    title: "Sprechmuster",
+    description:
+      "Entwickle eine natürlichere und differenziertere Kommunikation durch wiederverwendbare Satzstrukturen. Entdecke praktische Ausdrücke für verschiedene Situationen.",
+    collection: "SAMMLUNG",
+    categories: "KATEGORIEN",
+    level: "GER-NIVEAU",
+    language: "SPRACHE",
+    section: "Ausdruckskategorien",
+    patternsCount: "MUSTER",
+    footer: "KOMMUNIKATIONSMUSTER",
+  },
+  rus: {
+    home: "ГЛАВНАЯ",
+    patterns: "РЕЧЕВЫЕ МОДЕЛИ",
+    eyebrow: "ЯЗЫКОВОЙ АРХИВ / ОБЩЕНИЕ",
+    title: "Речевые модели",
+    description:
+      "Развивайте более естественную и выразительную речь с помощью универсальных речевых конструкций. Изучайте практические выражения для разных ситуаций.",
+    collection: "КОЛЛЕКЦИЯ",
+    categories: "КАТЕГОРИИ",
+    level: "УРОВЕНЬ CEFR",
+    language: "ЯЗЫК",
+    section: "Категории выражений",
+    patternsCount: "МОДЕЛЕЙ",
+    footer: "РЕЧЕВЫЕ КОНСТРУКЦИИ",
+  },
+  ita: {
+    home: "HOME",
+    patterns: "STRUTTURE",
+    eyebrow: "ARCHIVIO LINGUISTICO / COMUNICAZIONE",
+    title: "Modelli espressivi",
+    description:
+      "Sviluppa una comunicazione più naturale e sfumata attraverso strutture linguistiche riutilizzabili. Scopri espressioni pratiche per diversi contesti.",
+    collection: "COLLEZIONE",
+    categories: "CATEGORIE",
+    level: "LIVELLO QCER",
+    language: "LINGUA",
+    section: "Categorie espressive",
+    patternsCount: "MODELLI",
+    footer: "STRUTTURE COMUNICATIVE",
+  },
+  spa: {
+    home: "INICIO",
+    patterns: "ESTRUCTURAS",
+    eyebrow: "ARCHIVO LINGÜÍSTICO / COMUNICACIÓN",
+    title: "Patrones de expresión",
+    description:
+      "Desarrolla una comunicación más natural y precisa mediante estructuras reutilizables. Explora expresiones prácticas para diferentes contextos.",
+    collection: "COLECCIÓN",
+    categories: "CATEGORÍAS",
+    level: "NIVEL MCER",
+    language: "IDIOMA",
+    section: "Categorías de expresión",
+    patternsCount: "PATRONES",
+    footer: "ESTRUCTURAS COMUNICATIVAS",
+  },
+  por: {
+    home: "INÍCIO",
+    patterns: "ESTRUTURAS",
+    eyebrow: "ARQUIVO LINGUÍSTICO / COMUNICAÇÃO",
+    title: "Padrões de expressão",
+    description:
+      "Desenvolva uma comunicação mais natural e precisa através de estruturas reutilizáveis. Explore expressões práticas para diferentes contextos.",
+    collection: "COLEÇÃO",
+    categories: "CATEGORIAS",
+    level: "NÍVEL QECR",
+    language: "IDIOMA",
+    section: "Categorias de expressão",
+    patternsCount: "PADRÕES",
+    footer: "ESTRUTURAS DE COMUNICAÇÃO",
+  },
+  tur: {
+    home: "ANA SAYFA",
+    patterns: "KONUŞMA KALIPLARI",
+    eyebrow: "DİL ARŞİVİ / İLETİŞİM",
+    title: "Konuşma Kalıpları",
+    description:
+      "Tekrar kullanılabilir cümle yapılarıyla daha doğal ve incelikli bir iletişim geliştirin. Farklı bağlamlarda kullanabileceğiniz pratik ifadeleri keşfedin.",
+    collection: "KOLEKSİYON",
+    categories: "KATEGORİLER",
+    level: "CEFR SEVİYESİ",
+    language: "DİL",
+    section: "İfade kategorileri",
+    patternsCount: "KALIP",
+    footer: "İLETİŞİM KALIPLARI",
+  },
+  pol: {
+    home: "STRONA GŁÓWNA",
+    patterns: "ZWROTY",
+    eyebrow: "ARCHIWUM JĘZYKOWE / KOMUNIKACJA",
+    title: "Wzorce wypowiedzi",
+    description:
+      "Rozwijaj bardziej naturalną i precyzyjną komunikację dzięki uniwersalnym strukturom zdań. Poznaj praktyczne wyrażenia używane w różnych sytuacjach.",
+    collection: "KOLEKCJA",
+    categories: "KATEGORIE",
+    level: "POZIOM CEFR",
+    language: "JĘZYK",
+    section: "Kategorie wyrażeń",
+    patternsCount: "ZWROTÓW",
+    footer: "STRUKTURY KOMUNIKACYJNE",
+  },
+  ces: {
+    home: "DOMŮ",
+    patterns: "VÝRAZY",
+    eyebrow: "JAZYKOVÝ ARCHIV / KOMUNIKACE",
+    title: "Komunikační vzorce",
+    description:
+      "Rozvíjejte přirozenější a přesnější komunikaci pomocí opakovaně použitelných větných struktur. Objevujte praktické výrazy pro různé situace.",
+    collection: "KOLEKCE",
+    categories: "KATEGORIE",
+    level: "ÚROVEŇ CEFR",
+    language: "JAZYK",
+    section: "Kategorie výrazů",
+    patternsCount: "VZORCŮ",
+    footer: "KOMUNIKAČNÍ STRUKTURY",
+  },
+  hun: {
+    home: "FŐOLDAL",
+    patterns: "KIFEJEZÉSEK",
+    eyebrow: "NYELVI ARCHÍVUM / KOMMUNIKÁCIÓ",
+    title: "Beszédminták",
+    description:
+      "Fejleszd természetesebb és árnyaltabb kommunikációdat újrahasználható mondatszerkezetek segítségével. Fedezz fel gyakorlati kifejezéseket különböző helyzetekhez.",
+    collection: "GYŰJTEMÉNY",
+    categories: "KATEGÓRIÁK",
+    level: "CEFR-SZINT",
+    language: "NYELV",
+    section: "Kifejezési kategóriák",
+    patternsCount: "MINTA",
+    footer: "KOMMUNIKÁCIÓS MINTÁK",
+  },
+  nld: {
+    home: "HOME",
+    patterns: "UITDRUKKINGEN",
+    eyebrow: "TAALARCHIEF / COMMUNICATIE",
+    title: "Spreekpatronen",
+    description:
+      "Ontwikkel natuurlijkere en genuanceerdere communicatie met herbruikbare zinsstructuren. Ontdek praktische uitdrukkingen voor verschillende situaties.",
+    collection: "COLLECTIE",
+    categories: "CATEGORIEËN",
+    level: "ERK-NIVEAU",
+    language: "TAAL",
+    section: "Categorieën van uitdrukkingen",
+    patternsCount: "PATRONEN",
+    footer: "COMMUNICATIEPATRONEN",
+  },
+  swe: {
+    home: "HEM",
+    patterns: "UTTRYCK",
+    eyebrow: "SPRÅKARKIV / KOMMUNIKATION",
+    title: "Uttrycksmönster",
+    description:
+      "Utveckla en mer naturlig och nyanserad kommunikation med hjälp av återanvändbara meningsstrukturer. Upptäck praktiska uttryck för olika sammanhang.",
+    collection: "SAMLING",
+    categories: "KATEGORIER",
+    level: "CEFR-NIVÅ",
+    language: "SPRÅK",
+    section: "Uttryckskategorier",
+    patternsCount: "MÖNSTER",
+    footer: "KOMMUNIKATIONSMÖNSTER",
+  },
+  dan: {
+    home: "HJEM",
+    patterns: "UDTRYK",
+    eyebrow: "SPROGARKIV / KOMMUNIKATION",
+    title: "Talemønstre",
+    description:
+      "Udvikl en mere naturlig og nuanceret kommunikation gennem genanvendelige sætningsstrukturer. Udforsk praktiske udtryk til forskellige situationer.",
+    collection: "SAMLING",
+    categories: "KATEGORIER",
+    level: "CEFR-NIVEAU",
+    language: "SPROG",
+    section: "Udtrykskategorier",
+    patternsCount: "MØNSTRE",
+    footer: "KOMMUNIKATIONSMØNSTRE",
+  },
+  lux: {
+    home: "DOHEEM",
+    patterns: "AUSDRÉCK",
+    eyebrow: "SPROOCHARCHIV / KOMMUNIKATIOUN",
+    title: "Ausdrocksmuster",
+    description:
+      "Entwéckelt eng méi natierlech an nuancéiert Kommunikatioun mat Hëllef vu wiederverwendbare Sazstrukturen. Entdeckt praktesch Ausdréck fir verschidde Situatiounen.",
+    collection: "KOLLEKTIoun",
+    categories: "KATEGORIEN",
+    level: "CEFR-NIVEAU",
+    language: "SPROOCH",
+    section: "Ausdrockskategorien",
+    patternsCount: "MUSTER",
+    footer: "KOMMUNIKATIOUNSMUSTER",
+  },
+  heb: {
+    home: "דף הבית",
+    patterns: "דפוסי דיבור",
+    eyebrow: "ארכיון שפה / תקשורת",
+    title: "דפוסי ביטוי",
+    description:
+      "פתחו תקשורת טבעית ומדויקת יותר באמצעות מבני משפטים שימושיים. גלו ביטויים מעשיים להקשרים שונים.",
+    collection: "אוסף",
+    categories: "קטגוריות",
+    level: "רמת CEFR",
+    language: "שפה",
+    section: "קטגוריות ביטוי",
+    patternsCount: "דפוסים",
+    footer: "מבני תקשורת",
+  },
+  kaz: {
+    home: "БАСТЫ БЕТ",
+    patterns: "СӨЙЛЕУ ҮЛГІЛЕРІ",
+    eyebrow: "ТІЛ МҰРАҒАТЫ / ҚАРЫМ-ҚАТЫНАС",
+    title: "Сөйлеу үлгілері",
+    description:
+      "Қайта қолдануға болатын сөйлем құрылымдары арқылы табиғи әрі нақты қарым-қатынас дағдыларын дамытыңыз.",
+    collection: "ЖИНАҚ",
+    categories: "САНАТТАР",
+    level: "CEFR ДЕҢГЕЙІ",
+    language: "ТІЛ",
+    section: "Сөйлеу санаттары",
+    patternsCount: "ҮЛГІ",
+    footer: "ҚАРЫМ-ҚАТЫНАС ҮЛГІЛЕРІ",
+  },
+};
+
+const langKey = language as LanguageKey;
+const t = translations[langKey] ?? translations.eng;
+
+const pageTitle = `${languageName} ${t.patterns}`;
+---
+
+<main class="pattern-page">
+  <Breadcrumbs
+    items={[
+      { label: "HOME", href: "/" },
+      { label: languageName.toUpperCase(), href: `/${slug}/` },
+      { label: "PATTERN", href: `/${slug}/pattern/` },
+    ]}
+  />
+
+  <header class="pattern-hero">
+    <div class="hero-main">
+      <p class="eyebrow">{t.eyebrow}</p>
+
+      <h1>{t.title}</h1>
+
+      <p class="hero-description">{t.description}</p>
+    </div>
+
+    <aside class="hero-meta">
+      <div class="meta-item">
+        <span>{t.collection}</span>
+        <strong>
+          {chapters.length} {t.categories}
+        </strong>
+      </div>
+
+      <div class="meta-item">
+        <span>{t.level}</span>
+        <strong>B1 — C1</strong>
+      </div>
+
+      <div class="meta-item">
+        <span>{t.language}</span>
+        <strong>{languageName.toUpperCase()}</strong>
+      </div>
+    </aside>
+  </header>
+
+  <section class="category-section">
+    <header class="section-heading">
+      <h2>{t.section}</h2>
+
+      <span class="section-count">
+        {String(chapters.length).padStart(2, "0")} {t.categories}
+      </span>
+    </header>
+
+    <div class="category-list">
+      {chapters.map((chapter: Chapter) => (
+        <a class="category-card" href={`/${slug}/pattern/${chapter.path}/`}>
+          <span class="category-index">
+            {String(chapter.id).padStart(2, "0")}
+          </span>
+
+          <div class="category-content">
+            <h3>{chapter[langKey] ?? chapter.eng}</h3>
+            <p>{chapter.eng}</p>
+          </div>
+
+          <div class="category-meta">
+            <span>20 {t.patternsCount}</span>
+            <span class="category-arrow">↗</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</main>
+
+<style>
+  .pattern-page {
+    width: min(calc(100% - 48px), 1240px);
+    margin-inline: auto;
+    padding-block: 48px 80px;
+    color: var(--text);
+  }
+
+  .breadcrumbs,
+  .eyebrow,
+  .hero-meta,
+  .section-count,
+  .category-index,
+  .category-meta,
+  .pattern-footer {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  .breadcrumbs a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .breadcrumbs .current {
+    color: var(--text);
+  }
+
+  .pattern-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 190px;
+    align-items: end;
+    gap: 64px;
+    padding-block: 88px 96px;
+  }
+
+  .eyebrow {
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .hero-main h1 {
+    margin: 0;
+    font-size: clamp(56px, 9vw, 112px);
+    line-height: 0.95;
+    letter-spacing: -0.075em;
+    font-weight: 500;
+  }
+
+  .hero-description {
+    max-width: 600px;
+    margin-top: 32px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-left: 20px;
+    border-left: 1px solid var(--line);
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .meta-item span {
+    color: var(--muted);
+  }
+
+  .meta-item strong {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-block: 20px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .section-heading h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .section-heading h2 span,
+  .section-count {
+    color: var(--muted);
+  }
+
+  .category-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .category-card {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) 160px;
+    align-items: center;
+    gap: 24px;
+    padding: 30px 8px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      background 180ms ease,
+      padding 180ms ease;
+  }
+
+  .category-card:hover {
+    background: var(--soft);
+  }
+
+  .category-index {
+    align-self: start;
+    padding-top: 7px;
+    color: var(--muted);
+  }
+
+  .category-content h3 {
+    margin: 0;
+    font-size: clamp(19px, 2.3vw, 26px);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+  }
+
+  .category-content p {
+    margin: 9px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .category-meta {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 24px;
+    color: var(--muted);
+  }
+
+  .category-arrow {
+    color: var(--text);
+    font-size: 19px;
+    transition: transform 180ms ease;
+  }
+
+  .category-card:hover .category-arrow {
+    transform: translate(3px, -3px);
+  }
+
+  .pattern-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 32px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 760px) {
+    .pattern-page {
+      width: min(calc(100% - 36px), 1240px);
+      padding-top: 32px;
+    }
+
+    .pattern-hero {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding-block: 56px 64px;
+    }
+
+    .hero-main h1 {
+      font-size: clamp(56px, 16vw, 88px);
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 20px 0 0;
+      border-left: none;
+      border-top: 1px solid var(--line);
+    }
+
+    .meta-item strong {
+      font-size: 11px;
+    }
+
+    .category-card {
+      grid-template-columns: 32px minmax(0, 1fr) 24px;
+      gap: 12px;
+      padding-block: 24px;
+    }
+
+    .category-meta {
+      justify-content: flex-end;
+    }
+
+    .category-meta > span:first-child {
+      display: none;
+    }
+
+    .category-content h3 {
+      font-size: 19px;
+    }
+
+    .category-content p {
+      font-size: 12px;
+    }
+
+    .pattern-footer {
+      flex-direction: column;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .category-card,
+    .category-arrow {
+      transition: none;
+    }
+  }
+</style>

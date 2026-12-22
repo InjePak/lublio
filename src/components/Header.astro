@@ -1,228 +1,79 @@
----
-import "../styles/fonts.css";
-import "../styles/colors.css";
-import "../styles/transition.css";
-import { Icon } from "astro-icon/components";
-
-// Logo
-import LogoSVG from "../../public/lublio-logo-light.svg?raw";
----
-
-<header id="main-header" class="header">
-  <div class="logo">
-    <a href="/">
-      <Fragment set:html={LogoSVG} />
+<header class="site-header">
+  <div class="site-shell nav">
+    <a class="wordmark" href="/" aria-label="Neoruz home">
+      LUBLIO
     </a>
-  </div>
-  <!-- <div class="menu-button">
-    <a href="/">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="100%"
-        height="100%"
-        viewBox="0 0 24 24"
+    <!-- <nav class="nav-links" aria-label="Main navigation">
+      <a
+        href="/archive/"
+        aria-current={
+          Astro.url.pathname.startsWith("/archive") ? "page" : undefined
+        }
       >
-        <path d="M0 0h24v24H0z" fill="none"></path>
-        <path fill="currentColor" d="M3 18v-2h18v2zm0-5v-2h18v2zm0-5V6h18v2z"
-        ></path>
-      </svg>
-    </a>
-  </div> -->
-  <ul class="menu">
-    <li>
-      <a href="/czech" class="menu-link">Czech</a>
-    </li>
-    <li>
-      <a href="/danish" class="menu-link">Danish</a>
-    </li>
-    <li>
-      <a href="/dutch" class="menu-link">Dutch</a>
-    </li>
-    <li>
-      <a href="/english" class="menu-link">English</a>
-    </li>
-    <li>
-      <a href="/french" class="menu-link">French</a>
-    </li>
-    <li>
-      <a href="/german" class="menu-link">German</a>
-    </li>
-    <li>
-      <a href="/hungarian" class="menu-link">Hungarian</a>
-    </li>
-    <li>
-      <a href="/italian" class="menu-link">Italian</a>
-    </li>
-    <li>
-      <a href="/luxembourgish" class="menu-link">Luxembourgish</a>
-    </li>
-    <li>
-      <a href="/polish" class="menu-link">Polish</a>
-    </li>
-    <li>
-      <a href="/portuguese" class="menu-link">Portuguese</a>
-    </li>
-    <li>
-      <a href="/russian" class="menu-link">Russian</a>
-    </li>
-    <li>
-      <a href="/spanish" class="menu-link">Spanish</a>
-    </li>
-    <li>
-      <a href="/swedish" class="menu-link">Swedish</a>
-    </li>
-    <li>
-      <a href="/turkish" class="menu-link">Turkish</a>
-    </li>
-  </ul>
+        Archive
+      </a>
+      <a
+        href="/about/"
+        aria-current={
+          Astro.url.pathname.startsWith("/about") ? "page" : undefined
+        }
+      >
+        About
+      </a>
+    </nav> -->
+    <div class="nav-actions">
+      <a
+        class="icon-button"
+        href="/archive/"
+        aria-label="Search archive"
+        title="Search archive"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          aria-hidden="true"
+        >
+          <circle cx="10.8" cy="10.8" r="6.8" />
+          <path d="m16 16 5 5" />
+        </svg>
+      </a>
+      <button
+        class="icon-button"
+        id="theme-toggle"
+        type="button"
+        aria-label="Toggle color theme"
+        title="Toggle theme"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          aria-hidden="true"
+        >
+          <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" />
+        </svg>
+      </button>
+    </div>
+  </div>
 </header>
-
 <script>
-  // Overlay Menu 로직
-  const overlay = document.getElementById("overlay-menu");
-  const openBtn = document.getElementById("menu-open-btn");
-  const closeBtn = document.getElementById("menu-close-btn");
-
-  openBtn?.addEventListener("click", () => {
-    overlay?.classList.add("overlayActive"); // styles.overlayActive 역할
-  });
-
-  closeBtn?.addEventListener("click", () => {
-    overlay?.classList.remove("overlayActive");
+  const root = document.documentElement;
+  const toggle = document.querySelector("#theme-toggle");
+  const stored = localStorage.getItem("neoruz-theme");
+  const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+  root.dataset.theme = stored || preferred;
+  toggle?.addEventListener("click", () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    localStorage.setItem("neoruz-theme", next);
   });
 </script>
-
-<style>
-  .header {
-    position: fixed;
-    top: 0;
-    justify-self: left;
-    width: 200px;
-    height: 100%;
-    z-index: 99;
-    transition: all 0.4s;
-    padding: 1.5rem 0;
-    background-color: var(--neutral100);
-  }
-
-  .logo {
-    position: relative;
-    width: 60px;
-    height: 60px;
-    margin: 0 auto;
-    padding: 0.7rem;
-    transition: 0.4s all;
-  }
-
-  .logo > a {
-    width: 100%;
-    height: 100%;
-  }
-
-  .logo :global(svg) {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-  }
-
-  .logo:hover {
-    cursor: pointer;
-    background-color: var(--neutral200);
-    border-radius: 10px;
-  }
-
-  .menu-button {
-    display: none;
-  }
-
-  .menu {
-    position: absolute;
-    display: block;
-    /* top: 50%; */
-    /* transform: translateY(-50%); */
-    bottom: 0%;
-    width: 100%;
-    height: auto;
-    padding: 1rem 1.5rem;
-    text-align: center;
-  }
-
-  .menu > li {
-    width: auto;
-    margin-bottom: 0.1rem;
-  }
-
-  .menu > li:last-child {
-    margin-bottom: 0rem;
-  }
-
-  .menu-link {
-    display: inline-block;
-    font-family: "Google Sans", sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--neutral700);
-    padding: 0.5rem 1rem;
-    transition: 0.4s all;
-  }
-
-  .menu-link:hover {
-    background-color: var(--neutral200);
-    border-radius: 10px;
-  }
-
-  @media (max-width: 1280px) {
-    .header {
-      position: fixed;
-      display: flex;
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: center;
-      top: 0;
-      justify-self: left;
-      width: 100%;
-      height: 60px;
-      z-index: 99;
-      transition: all 0.4s;
-      padding: 0;
-      background-color: rgba(245, 245, 245, 0.7);
-      border-right: none;
-    }
-
-    .logo {
-      position: relative;
-      width: 45px;
-      height: 45px;
-      margin: 5px 10px;
-      padding: 0.7rem;
-      transition: 0.4s all;
-    }
-
-    .menu-button {
-      position: relative;
-      display: block;
-      width: 45px;
-      height: 45px;
-      margin: 5px 10px;
-      padding: 0.7rem;
-      transition: 0.4s all;
-    }
-
-    .menu-button > a > svg {
-      color: var(--neutral800);
-    }
-
-    .menu-button:hover {
-      cursor: pointer;
-      background-color: var(--neutral200);
-      border-radius: 10px;
-    }
-
-    .menu {
-      display: none;
-    }
-  }
-</style>
-
-<script></script>

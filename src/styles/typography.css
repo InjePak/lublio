@@ -1,0 +1,169 @@
+/* ========================================
+   TYPOGRAPHY
+======================================== */
+
+/* Wordmark */
+
+.wordmark {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.075em;
+}
+
+/* Eyebrow / Metadata */
+
+.eyebrow,
+.meta,
+.index,
+.footer-label {
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Hero */
+
+.hero h1 {
+  max-width: 850px;
+  margin: 22px 0;
+  font-size: clamp(48px, 8vw, 104px);
+  line-height: 0.98;
+  letter-spacing: -0.085em;
+  font-weight: 500;
+}
+
+.hero-copy {
+  max-width: 410px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.hero-side {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Section Heading */
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Text Links */
+
+.text-link {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.text-link:hover {
+  opacity: 0.65;
+}
+
+/* Topic */
+
+.topic strong {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+
+.topic small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Article List */
+
+.article-title {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  transition: opacity 0.2s ease;
+}
+
+.article-description {
+  display: block;
+  max-width: 660px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.article-category,
+.article-date {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Page Introduction */
+
+.page-intro h1 {
+  margin: 16px 0;
+  font-size: clamp(46px, 7vw, 78px);
+  line-height: 1;
+  letter-spacing: -0.08em;
+  font-weight: 500;
+}
+
+.page-intro p {
+  max-width: 560px;
+  color: var(--muted);
+}
+
+/* About */
+
+.about-copy {
+  max-width: 760px;
+  padding: 70px 0 110px;
+  font-size: 19px;
+  line-height: 1.8;
+}
+
+/* Footer */
+
+.footer-inner {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Responsive Typography */
+
+@media (max-width: 760px) {
+  .nav-links a {
+    font-size: 12px;
+  }
+
+  .article-title {
+    font-size: 14px;
+  }
+
+  .article-description {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 460px) {
+  .nav-links a {
+    font-size: 11px;
+  }
+
+  .wordmark {
+    font-size: 19px;
+  }
+
+  .topic strong {
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,877 @@
+---
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../../components/common/Breadcrumbs.astro";
+import chapters from "../../../../data/languages/phrasebook/chapters.json";
+import { languages } from "../../../../data/languages/languages";
+
+/* ========================================
+   TYPES
+======================================== */
+
+type Level = "a1" | "a2" | "b1" | "b2";
+
+type Chapter = {
+  id: number;
+  path: string;
+} & Partial<Record<LanguageDataKey, string>>;
+
+type ChapterMap = Record<Level, Chapter[]>;
+
+type LanguageDataKey = (typeof languages)[keyof typeof languages]["dataKey"];
+
+type Phrase = Partial<Record<LanguageDataKey, string>>;
+
+/* ========================================
+   STATIC PATHS
+======================================== */
+
+export function getStaticPaths() {
+  const levels = ["a1", "a2", "b1", "b2"] as const;
+
+  const chapterMap = chapters as unknown as ChapterMap;
+
+  const supportedLanguages = Object.entries(languages).filter(
+    ([, config]) => config.phrasebook,
+  );
+
+  return supportedLanguages.flatMap(([languageSlug]) =>
+    levels.flatMap((level) =>
+      chapterMap[level].map((chapter) => ({
+        params: {
+          language: languageSlug,
+          level,
+          path: chapter.path,
+        },
+        props: {
+          chapter,
+        },
+      })),
+    ),
+  );
+}
+
+/* ========================================
+   CURRENT PAGE
+======================================== */
+
+const languageSlug = Astro.params.language ?? "";
+const level = (Astro.params.level ?? "a1") as Level;
+
+const { chapter } = Astro.props as {
+  chapter: Chapter;
+};
+
+const currentLanguage = languages[languageSlug as keyof typeof languages];
+
+if (!currentLanguage) {
+  throw new Error(`Unsupported language: ${languageSlug}`);
+}
+
+const chapterMap = chapters as unknown as ChapterMap;
+const levelChapters = chapterMap[level] ?? [];
+
+/* ========================================
+   LOAD PHRASE DATA
+======================================== */
+
+const phraseFiles = import.meta.glob<Phrase[]>(
+  "../../../../data/languages/phrasebook/*/phrase_*.json",
+  {
+    eager: true,
+    import: "default",
+  },
+);
+
+const phraseFileSuffix = `/phrasebook/${level}/phrase_${level}_${chapter.id}.json`;
+
+const phraseEntry = Object.entries(phraseFiles).find(([filePath]) =>
+  filePath.replace(/\\/g, "/").endsWith(phraseFileSuffix),
+);
+
+const phrases: Phrase[] = phraseEntry?.[1] ?? [];
+
+/* ========================================
+   DEFAULT TRANSLATION
+======================================== */
+
+// English is the default translation language.
+// When studying English, Korean becomes the default.
+
+const defaultTranslationKey: LanguageDataKey =
+  currentLanguage.dataKey === "eng" ? "spa" : "eng";
+
+const defaultTranslationLanguage = Object.values(languages).find(
+  (language) => language.dataKey === defaultTranslationKey,
+);
+
+const translationLanguages = Object.values(languages).filter(
+  (language) =>
+    language.phrasebook && language.dataKey !== currentLanguage.dataKey,
+);
+
+/* ========================================
+   CHAPTER NAVIGATION
+======================================== */
+
+const currentIndex = levelChapters.findIndex((item) => item.id === chapter.id);
+
+const previousChapter =
+  currentIndex > 0 ? levelChapters[currentIndex - 1] : null;
+
+const nextChapter =
+  currentIndex >= 0 && currentIndex < levelChapters.length - 1
+    ? levelChapters[currentIndex + 1]
+    : null;
+
+/* ========================================
+   PAGE METADATA
+======================================== */
+
+// Chapter metadata currently contains French and English titles.
+// Use the French title on French pages and English as the fallback.
+
+/* ========================================
+   PAGE METADATA
+======================================== */
+
+// Get the localized chapter title.
+const localizedTitle = chapter[currentLanguage.dataKey]?.trim();
+
+// Fallback order: Current Language → English → French → URL path.
+const chapterTitle =
+  localizedTitle || chapter.eng || chapter.fra || chapter.path;
+
+// Use English as a secondary title when available.
+// Otherwise, display the language-specific collection label.
+const chapterSubtitle =
+  localizedTitle && currentLanguage.dataKey !== "eng"
+    ? chapter.eng || `${currentLanguage.name} Phrasebook`
+    : `${currentLanguage.name} Phrasebook`;
+
+const pageTitle = `${chapterTitle} | ${currentLanguage.name} Phrasebook | Lublio`;
+---
+
+<BaseLayout pageTitle={pageTitle}>
+  <main class="phrasebook-page">
+    <!-- ====================================
+         BREADCRUMB
+    ===================================== -->
+
+    <Breadcrumbs
+      items={[
+        { label: "HOME", href: "/" },
+        {
+          label: currentLanguage.name.toUpperCase(),
+          href: `/${languageSlug}/`,
+        },
+        {
+          label: "PHRASEBOOK",
+          href: `/${languageSlug}/phrasebook/`,
+        },
+        {
+          label: chapterTitle.toUpperCase(),
+        },
+      ]}
+    />
+
+    <!-- ====================================
+         PAGE HEADER
+    ===================================== -->
+
+    <header class="phrasebook-header">
+      <div class="heading-content">
+        <p class="eyebrow">{currentLanguage.name.toUpperCase()} / PHRASEBOOK</p>
+
+        <h1>{chapterTitle}</h1>
+
+        <p class="chapter-subtitle">{chapterSubtitle}</p>
+      </div>
+
+      <aside class="chapter-meta">
+        <div class="meta-item">
+          <span>CEFR LEVEL</span>
+          <strong class="meta-level">{level.toUpperCase()}</strong>
+        </div>
+
+        <div class="meta-item">
+          <span>CHAPTER</span>
+          <strong>{String(chapter.id).padStart(2, "0")}</strong>
+        </div>
+
+        <div class="meta-item">
+          <span>EXAMPLES</span>
+          <strong>{String(phrases.length).padStart(2, "0")}</strong>
+        </div>
+      </aside>
+    </header>
+
+    <!-- ====================================
+         PHRASE TOOLBAR
+    ===================================== -->
+
+    <section class="phrase-toolbar">
+      <div class="toolbar-heading">
+        <span class="section-index">01</span>
+        <h2>Practice phrases</h2>
+      </div>
+
+      <div class="translation-control">
+        <label for="lang-switcher">TRANSLATION</label>
+
+        <select id="lang-switcher" aria-label="Select translation language">
+          {translationLanguages.map((language) => (
+            <option
+              value={language.dataKey}
+              selected={language.dataKey === defaultTranslationKey}
+            >
+              {language.nativeName}
+            </option>
+          ))}
+        </select>
+      </div>
+    </section>
+
+    <!-- ====================================
+         PHRASE LIST
+    ===================================== -->
+
+    <section class="phrase-section" aria-label="Phrase collection">
+      {phrases.length > 0 ? (
+        <div class="phrase-list">
+          {phrases.map((phrase, index) => {
+            const originalText = phrase[currentLanguage.dataKey] ?? "";
+
+            const translatedText = phrase[defaultTranslationKey] ?? "";
+
+            return (
+              <article class="phrase-entry">
+                <div class="phrase-number">
+                  {String(index + 1).padStart(2, "0")}
+                </div>
+
+                <div class="phrase-original">
+                  <div class="phrase-label">
+                    <span class="language-code">
+                      {currentLanguage.dataKey.toUpperCase()}
+                    </span>
+
+                    <span>{currentLanguage.nativeName.toUpperCase()}</span>
+                  </div>
+
+                  <p lang={currentLanguage.htmlLang}>{originalText || "—"}</p>
+                </div>
+
+                <div class="phrase-translation">
+                  <span class="translation-label">
+                    {defaultTranslationLanguage?.nativeName.toUpperCase()}
+                  </span>
+
+                  <p
+                    class="translation"
+                    data-translations={JSON.stringify(phrase)}
+                  >
+                    {translatedText || "—"}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <p class="eyebrow">NO CONTENT AVAILABLE</p>
+
+          <p>Phrase data could not be loaded for this chapter.</p>
+        </div>
+      )}
+    </section>
+
+    <!-- ====================================
+         CHAPTER NAVIGATION
+    ===================================== -->
+
+    <nav class="chapter-navigation" aria-label="Chapter navigation">
+      {previousChapter ? (
+        <a
+          class="chapter-nav-link previous"
+          href={`/${languageSlug}/phrasebook/${level}/${previousChapter.path}/`}
+        >
+          <span class="nav-label">PREVIOUS CHAPTER</span>
+
+          <span class="nav-title">← {previousChapter.eng}</span>
+        </a>
+      ) : (
+        <div></div>
+      )}
+
+      {nextChapter ? (
+        <a
+          class="chapter-nav-link next"
+          href={`/${languageSlug}/phrasebook/${level}/${nextChapter.path}/`}
+        >
+          <span class="nav-label">NEXT CHAPTER</span>
+
+          <span class="nav-title">{nextChapter.eng} →</span>
+        </a>
+      ) : (
+        <div></div>
+      )}
+    </nav>
+
+    <!-- ====================================
+         FOOTER
+    ===================================== -->
+
+    <!-- <footer class="phrasebook-footer">
+      <span>LUBLIO</span>
+
+      <span>{currentLanguage.name.toUpperCase()} LANGUAGE ARCHIVE</span>
+
+      <a href={`/${languageSlug}/`}>
+        BACK TO {currentLanguage.name.toUpperCase()} ↗
+      </a>
+    </footer> -->
+  </main>
+</BaseLayout>
+
+<style>
+  /* ========================================
+     PAGE
+  ======================================== */
+
+  .phrasebook-page {
+    width: min(calc(100% - 48px), var(--page-width, 1240px));
+
+    margin: 0 auto;
+    padding: 40px 0 64px;
+
+    color: var(--text);
+  }
+
+  /* ========================================
+     BREADCRUMBS
+  ======================================== */
+
+  .breadcrumb-current {
+    color: var(--text);
+  }
+
+  /* ========================================
+     HEADER
+  ======================================== */
+
+  .phrasebook-header {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr) 180px;
+
+    gap: 48px;
+    align-items: end;
+
+    padding: 72px 0 64px;
+
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    margin: 0 0 22px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  .heading-content h1 {
+    max-width: 800px;
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: clamp(38px, 6vw, 76px);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.065em;
+
+    overflow-wrap: break-word;
+  }
+
+  .chapter-subtitle {
+    margin: 18px 0 0;
+
+    color: var(--muted);
+
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  /* ========================================
+     CHAPTER META
+  ======================================== */
+
+  .chapter-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    padding-left: 24px;
+    border-left: 1px solid var(--line);
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .meta-item span {
+    color: var(--muted);
+
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+  }
+
+  .meta-item strong {
+    color: var(--text);
+
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .meta-item .meta-level {
+    font-size: 22px;
+  }
+
+  /* ========================================
+     TOOLBAR
+  ======================================== */
+
+  .phrase-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+
+    padding: 30px 0;
+
+    border-bottom: 1px solid var(--line);
+  }
+
+  .toolbar-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .section-index {
+    color: var(--text);
+
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .toolbar-heading h2 {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+  }
+
+  .translation-control {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .translation-control label {
+    color: var(--muted);
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  .translation-control select {
+    min-width: 130px;
+
+    padding: 9px 28px 9px 12px;
+
+    border: 1px solid var(--line);
+    border-radius: 0;
+
+    background: var(--surface);
+    color: var(--text);
+
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+  }
+
+  .translation-control select:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+
+  /* ========================================
+     PHRASE LIST
+  ======================================== */
+
+  .phrase-list {
+    width: 100%;
+  }
+
+  .phrase-entry {
+    display: grid;
+
+    grid-template-columns: 56px minmax(0, 1.2fr) minmax(0, 0.8fr);
+
+    gap: 24px;
+    align-items: start;
+
+    padding: 30px 0;
+
+    border-bottom: 1px solid var(--line);
+  }
+
+  .phrase-number {
+    padding-top: 3px;
+
+    color: var(--muted);
+
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .phrase-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 14px;
+
+    color: var(--muted);
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  .language-code {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    min-width: 25px;
+    height: 19px;
+    padding: 0 5px;
+
+    border: 1px solid var(--line);
+
+    background: var(--soft);
+    color: var(--text);
+
+    font-size: 9px;
+  }
+
+  .phrase-original p {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.65;
+
+    overflow-wrap: break-word;
+  }
+
+  .phrase-translation {
+    padding-left: 24px;
+
+    border-left: 1px solid var(--line);
+  }
+
+  .translation-label {
+    display: block;
+
+    margin-bottom: 14px;
+
+    color: var(--muted);
+
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+
+  .phrase-translation p {
+    margin: 0;
+
+    color: var(--muted);
+
+    font-size: 16px;
+    line-height: 1.7;
+
+    overflow-wrap: break-word;
+  }
+
+  /* ========================================
+     EMPTY STATE
+  ======================================== */
+
+  .empty-state {
+    padding: 72px 0;
+
+    border-bottom: 1px solid var(--line);
+  }
+
+  .empty-state p:last-child {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* ========================================
+     CHAPTER NAVIGATION
+  ======================================== */
+
+  .chapter-navigation {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    gap: 32px;
+    padding: 36px 0;
+
+    border-bottom: 1px solid var(--line);
+  }
+
+  .chapter-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    color: var(--text);
+    text-decoration: none;
+
+    transition: opacity 0.2s ease;
+  }
+
+  .chapter-nav-link.next {
+    text-align: right;
+  }
+
+  .chapter-nav-link:hover {
+    opacity: 0.55;
+  }
+
+  .nav-label {
+    color: var(--muted);
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+  }
+
+  .nav-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* ========================================
+     FOOTER
+  ======================================== */
+
+  .phrasebook-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    padding-top: 22px;
+
+    color: var(--muted);
+
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  .phrasebook-footer a {
+    color: var(--text);
+    text-decoration: none;
+
+    transition: opacity 0.2s ease;
+  }
+
+  .phrasebook-footer a:hover {
+    opacity: 0.55;
+  }
+
+  /* ========================================
+     TABLET
+  ======================================== */
+
+  @media (max-width: 768px) {
+    .phrasebook-header {
+      grid-template-columns: 1fr;
+      gap: 32px;
+
+      padding: 52px 0;
+    }
+
+    .chapter-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+
+      padding: 18px 0 0;
+
+      border-top: 1px solid var(--line);
+      border-left: none;
+    }
+
+    .phrase-entry {
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: 16px;
+
+      padding: 26px 0;
+    }
+
+    .phrase-translation {
+      grid-column: 2;
+
+      padding: 16px 0 0;
+
+      border-top: 1px solid var(--line);
+      border-left: none;
+    }
+
+    .phrase-original p {
+      font-size: 17px;
+    }
+  }
+
+  /* ========================================
+     MOBILE
+  ======================================== */
+
+  @media (max-width: 480px) {
+    .phrasebook-page {
+      width: calc(100% - 40px);
+      padding-top: 24px;
+    }
+
+    .phrasebook-header {
+      padding: 44px 0;
+    }
+
+    .heading-content h1 {
+      font-size: 40px;
+    }
+
+    .chapter-subtitle {
+      font-size: 15px;
+    }
+
+    .phrase-toolbar {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 18px;
+
+      padding: 22px 0;
+    }
+
+    .translation-control {
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .translation-control select {
+      min-width: 145px;
+    }
+
+    .phrase-entry {
+      gap: 12px;
+      padding: 24px 0;
+    }
+
+    .phrase-original p {
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .phrase-translation p {
+      font-size: 13px;
+    }
+
+    .chapter-navigation {
+      gap: 16px;
+    }
+
+    .nav-title {
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .phrasebook-footer {
+      font-size: 8px;
+    }
+
+    .phrasebook-footer span:nth-child(2) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  /* ========================================
+     TRANSLATION SWITCHER
+  ======================================== */
+
+  const translationSwitcher =
+    document.querySelector<HTMLSelectElement>("#lang-switcher");
+
+  const translations = document.querySelectorAll<HTMLElement>(".translation");
+
+  const translationLabels =
+    document.querySelectorAll<HTMLElement>(".translation-label");
+
+  translationSwitcher?.addEventListener("change", () => {
+    const selectedKey = translationSwitcher.value;
+
+    const selectedLabel =
+      translationSwitcher.selectedOptions[0]?.textContent
+        ?.trim()
+        .toUpperCase() ?? selectedKey.toUpperCase();
+
+    translations.forEach((element) => {
+      let phraseTranslations: Record<string, string> = {};
+
+      try {
+        phraseTranslations = JSON.parse(element.dataset.translations ?? "{}");
+      } catch {
+        phraseTranslations = {};
+      }
+
+      const translatedText = phraseTranslations[selectedKey];
+
+      element.textContent =
+        typeof translatedText === "string" && translatedText.trim()
+          ? translatedText
+          : "—";
+    });
+
+    translationLabels.forEach((label) => {
+      label.textContent = selectedLabel;
+    });
+  });
+</script>

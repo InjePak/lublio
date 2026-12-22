@@ -1,0 +1,238 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+
+const articles = (
+  await getCollection("articles", ({ data }) => !data.draft)
+).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const featured =
+  articles.find((article) => article.data.featured) ?? articles[0];
+
+// Country metadata
+const countryInfo = {
+  russia: {
+    name: "Russia",
+    description: "Eastern Europe and Northern Asia",
+    flag: "🇷🇺",
+  },
+  turkey: {
+    name: "Turkey",
+    description: "Anatolia and Western Asia",
+    flag: "🇹🇷",
+  },
+  kazakhstan: {
+    name: "Kazakhstan",
+    description: "Central Asia",
+    flag: "🇰🇿",
+  },
+  uzbekistan: {
+    name: "Uzbekistan",
+    description: "Central Asia",
+    flag: "🇺🇿",
+  },
+};
+
+// Extract countries from Markdown content
+const countryIds = [
+  ...new Set(articles.map((article) => article.data.country)),
+].sort();
+
+const countries = countryIds.map((id, index) => ({
+  id,
+  number: String(index + 1).padStart(2, "0"),
+  name:
+    countryInfo[id as keyof typeof countryInfo]?.name ??
+    id.charAt(0).toUpperCase() + id.slice(1),
+  description:
+    countryInfo[id as keyof typeof countryInfo]?.description ??
+    "Explore regional knowledge",
+  flag: countryInfo[id as keyof typeof countryInfo]?.flag ?? "",
+  count: articles.filter((article) => article.data.country === id).length,
+}));
+
+// Latest articles
+const latest = articles
+  .filter((article) => article.id !== featured?.id)
+  .slice(0, 5);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+  });
+
+const formatCountry = (country: string) =>
+  countryInfo[country as keyof typeof countryInfo]?.name ??
+  country.charAt(0).toUpperCase() + country.slice(1);
+---
+
+<BaseLayout pageTitle="Lublio" project="russo">
+  <div class="site-shell">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="eyebrow accent-label">
+          Russian & Russophone Studies / Est. 2026
+        </div>
+
+        <h1>
+          Explore Russian.
+          <br />
+          Discover the Russophone world.
+        </h1>
+
+        <p class="hero-copy">
+          An independent archive dedicated to learning Russian and exploring the
+          politics, economies, societies, and cultures of Russian-speaking
+          communities across Eurasia and beyond.
+        </p>
+      </div>
+
+      <aside class="hero-side">
+        <div class="eyebrow">Our focus</div>
+
+        <p>
+          Understanding countries through their languages, histories, cultures,
+          and interconnected societies.
+        </p>
+
+        <a class="text-link accent-link" href="/countries/">
+          Explore countries
+          <span class="accent-symbol" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </aside>
+    </section>
+
+    <!-- Countries -->
+    <section class="section">
+      <div class="section-heading">
+        <h2>
+          <span class="accent-index">01</span> / Browse by country
+        </h2>
+
+        <a class="text-link accent-link" href="/countries/">
+          All countries
+          <span class="accent-symbol" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </div>
+
+      <div class="topic-grid">
+        {countries.map((country) => (
+          <a class="topic" href={`/countries/${country.id}/`}>
+            <span class="index accent-index">{country.number}</span>
+
+            <strong>
+              {country.flag && `${country.flag} `}
+              {country.name}
+            </strong>
+
+            <small>{country.description}</small>
+
+            <small>
+              {country.count} {country.count === 1 ? "article" : "articles"}
+            </small>
+          </a>
+        ))}
+
+        {countries.length === 0 && (
+          <p class="article-description">
+            Country collections will appear here as content is added.
+          </p>
+        )}
+      </div>
+    </section>
+
+    <!-- Featured Research -->
+    {featured && (
+      <section class="section">
+        <div class="section-heading">
+          <h2>
+            <span class="accent-index">02</span> / Featured research
+          </h2>
+
+          <span class="meta">Selected article</span>
+        </div>
+
+        <a href={`/articles/${featured.id}/`} class="article-row">
+          <span class="index accent-index">01</span>
+
+          <span class="article-title">
+            {featured.data.title}
+
+            <span class="article-description">{featured.data.description}</span>
+          </span>
+
+          <span class="article-category">
+            {formatCountry(featured.data.country)}
+            {" / "}
+            {featured.data.subcategory}
+          </span>
+
+          <span class="article-date">{formatDate(featured.data.date)}</span>
+
+          <span class="accent-symbol" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </section>
+    )}
+
+    <!-- Latest Articles -->
+    <section class="section">
+      <div class="section-heading">
+        <h2>
+          <span class="accent-index">03</span> / Latest articles
+        </h2>
+
+        <a class="text-link accent-link" href="/archive/">
+          View all articles
+          <span class="accent-symbol" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </div>
+
+      <div class="article-list">
+        {latest.map((article, index) => (
+          <a class="article-row" href={`/articles/${article.id}/`}>
+            <span class="index accent-index">
+              {String(index + 2).padStart(2, "0")}
+            </span>
+
+            <span class="article-title">
+              {article.data.title}
+
+              <span class="article-description">
+                {article.data.description}
+              </span>
+            </span>
+
+            <span class="article-category">
+              {formatCountry(article.data.country)}
+              {" / "}
+              {article.data.subcategory}
+            </span>
+
+            <span class="article-date">{formatDate(article.data.date)}</span>
+
+            <span class="accent-symbol" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        ))}
+
+        {latest.length === 0 && (
+          <p class="article-description">
+            More research and writing will be added soon.
+          </p>
+        )}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
